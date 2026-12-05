@@ -1,9 +1,12 @@
+import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Avaliacao, MercadoResumo } from '@/api/types';
 import { Estrelas } from '@/components/Estrelas';
+import { Icone } from '@/components/Icone';
+import { Avatar } from '@/components/social';
 import { formatarData, formatarDistancia, formatarNota, local } from '@/format';
-import { cores, espaco, raio, texto } from '@/theme';
+import { cores, entrelinha, espaco, raio, tamanho, texto } from '@/theme';
 
 export function NotaSelo({ nota, poucas }: { nota: number | null; poucas?: boolean }) {
   const semNota = nota === null || poucas;
@@ -25,7 +28,7 @@ export function MercadoCartao({ mercado, aoPressionar }: { mercado: MercadoResum
       accessibilityRole="button"
       accessibilityLabel={`${mercado.nome}, nota ${formatarNota(mercado.notaGeral)}, ${avaliacoes}`}
       onPress={aoPressionar}
-      style={({ pressed }) => [estilos.mercado, pressed && { opacity: 0.85 }]}
+      style={({ pressed }) => [estilos.mercado, pressed && estilos.pressionado]}
     >
       <View style={estilos.mercadoTexto}>
         <Text style={estilos.mercadoNome} numberOfLines={1}>
@@ -47,39 +50,63 @@ export function MercadoCartao({ mercado, aoPressionar }: { mercado: MercadoResum
 interface AvaliacaoCartaoProps {
   avaliacao: Avaliacao;
   mostrarMercado?: boolean;
+  completa?: boolean;
   aoPressionar?: () => void;
-  aoDenunciar?: () => void;
 }
 
-export function AvaliacaoCartao({ avaliacao, mostrarMercado, aoPressionar, aoDenunciar }: AvaliacaoCartaoProps) {
+export function AvaliacaoCartao({ avaliacao, mostrarMercado, completa, aoPressionar }: AvaliacaoCartaoProps) {
+  const abrir = aoPressionar ?? (() => router.push(`/avaliacao/${avaliacao.id}`));
   return (
     <Pressable
-      disabled={!aoPressionar}
-      onPress={aoPressionar}
-      style={({ pressed }) => [estilos.avaliacao, pressed && aoPressionar ? { opacity: 0.85 } : null]}
+      accessibilityRole="button"
+      disabled={completa}
+      onPress={abrir}
+      style={({ pressed }) => [estilos.avaliacao, pressed && !completa ? estilos.pressionado : null]}
     >
       <View style={estilos.avaliacaoTopo}>
-        <View style={{ flex: 1 }}>
+        <Avatar autor={avaliacao.autor} />
+        <View style={estilos.avaliacaoCabecalho}>
           <Text style={estilos.avaliacaoTitulo} numberOfLines={1}>
             {mostrarMercado ? avaliacao.mercadoNome : avaliacao.autor.nomeExibicao}
           </Text>
-          <Text style={estilos.avaliacaoData}>
-            {formatarData(avaliacao.dataVisita)}
-            {avaliacao.editada ? ' · editada' : ''}
-          </Text>
+          <View style={estilos.avaliacaoLinha}>
+            <Estrelas nota={avaliacao.notaMedia} tamanho={13} />
+            {avaliacao.autorCurtiu ? <Icone nome="heart" cor={cores.curtido} tamanho={13} /> : null}
+            {avaliacao.revisita ? <Icone nome="repeat" cor={cores.suave} tamanho={13} /> : null}
+            <Text style={estilos.avaliacaoData}>
+              {mostrarMercado ? `${avaliacao.autor.nomeExibicao} · ` : ''}
+              {formatarData(avaliacao.dataVisita)}
+              {avaliacao.editada ? ' · editada' : ''}
+            </Text>
+          </View>
         </View>
-        <Estrelas nota={avaliacao.notaMedia} tamanho={15} />
       </View>
       <View style={estilos.topicos}>
         <Topico rotulo="Atendimento" nota={avaliacao.notaAtendimento} />
         <Topico rotulo="Limpeza" nota={avaliacao.notaLimpeza} />
         <Topico rotulo="Qualidade" nota={avaliacao.notaQualidade} />
       </View>
-      {avaliacao.resenha ? <Text style={estilos.resenha}>{avaliacao.resenha}</Text> : null}
-      {aoDenunciar ? (
-        <Pressable accessibilityRole="button" onPress={aoDenunciar} hitSlop={8} style={estilos.denunciar}>
-          <Text style={estilos.denunciarTexto}>Denunciar</Text>
-        </Pressable>
+      {avaliacao.resenha ? (
+        <Text style={estilos.resenha} numberOfLines={completa ? undefined : 6}>
+          {avaliacao.resenha}
+        </Text>
+      ) : null}
+      {avaliacao.tags.length > 0 ? (
+        <View style={estilos.tags}>
+          {avaliacao.tags.map((tag) => (
+            <Text key={tag} style={estilos.tag}>
+              #{tag}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      {!completa ? (
+        <View style={estilos.contadores}>
+          <Icone nome={avaliacao.euCurti ? 'heart' : 'heart-outline'} cor={avaliacao.euCurti ? cores.curtido : cores.suave} tamanho={14} />
+          <Text style={estilos.contador}>{avaliacao.qtdCurtidas}</Text>
+          <Icone nome="chatbubble-outline" cor={cores.suave} tamanho={14} />
+          <Text style={estilos.contador}>{avaliacao.qtdComentarios}</Text>
+        </View>
       ) : null}
     </Pressable>
   );
@@ -94,9 +121,12 @@ function Topico({ rotulo, nota }: { rotulo: string; nota: number }) {
 }
 
 const estilos = StyleSheet.create({
+  pressionado: {
+    opacity: 0.85,
+  },
   selo: {
-    width: 52,
-    height: 52,
+    width: tamanho.selo,
+    height: tamanho.selo,
     borderRadius: raio.md,
     backgroundColor: cores.laser,
     alignItems: 'center',
@@ -110,7 +140,7 @@ const estilos = StyleSheet.create({
   },
   seloNumero: {
     color: cores.cartao,
-    fontSize: 19,
+    fontSize: texto.subtitulo,
     fontWeight: '800',
   },
   seloNumeroVazio: {
@@ -137,7 +167,7 @@ const estilos = StyleSheet.create({
   mercadoLocal: {
     fontSize: texto.pequeno,
     color: cores.suave,
-    marginTop: 2,
+    marginTop: espaco.xs / 2,
   },
   mercadoRodape: {
     flexDirection: 'row',
@@ -161,6 +191,17 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  avaliacaoCabecalho: {
+    flex: 1,
+    marginLeft: espaco.md,
+  },
+  avaliacaoLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: espaco.xs,
+    marginTop: espaco.xs / 2,
+  },
   avaliacaoTitulo: {
     fontSize: texto.corpo,
     fontWeight: '700',
@@ -169,7 +210,6 @@ const estilos = StyleSheet.create({
   avaliacaoData: {
     fontSize: texto.pequeno,
     color: cores.suave,
-    marginTop: 2,
   },
   topicos: {
     flexDirection: 'row',
@@ -188,16 +228,28 @@ const estilos = StyleSheet.create({
   resenha: {
     fontSize: texto.corpo,
     color: cores.tinta,
-    lineHeight: 21,
+    lineHeight: entrelinha.corpo,
     marginTop: espaco.sm,
   },
-  denunciar: {
-    alignSelf: 'flex-end',
+  tags: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: espaco.sm,
     marginTop: espaco.sm,
   },
-  denunciarTexto: {
+  tag: {
+    fontSize: texto.pequeno,
+    color: cores.quero,
+  },
+  contadores: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.xs,
+    marginTop: espaco.md,
+  },
+  contador: {
     fontSize: texto.pequeno,
     color: cores.suave,
-    textDecorationLine: 'underline',
+    marginRight: espaco.sm,
   },
 });

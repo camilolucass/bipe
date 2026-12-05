@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { cores, espaco, raio, texto } from '@/theme';
+import { cores, entrelinha, espaco, raio, tamanho, texto } from '@/theme';
 
 interface BotaoProps {
   titulo: string;
@@ -123,9 +123,70 @@ export function Chip({ rotulo, ativo, aoPressionar }: ChipProps) {
   );
 }
 
+interface SecaoProps {
+  titulo: string;
+  acao?: { titulo: string; aoPressionar: () => void };
+  estilo?: StyleProp<ViewStyle>;
+}
+
+export function Secao({ titulo, acao, estilo }: SecaoProps) {
+  return (
+    <View style={[estilos.secao, estilo]}>
+      <Text accessibilityRole="header" style={estilos.secaoTitulo}>
+        {titulo}
+      </Text>
+      {acao ? (
+        <Pressable accessibilityRole="link" onPress={acao.aoPressionar} hitSlop={8}>
+          <Text style={estilos.secaoAcao}>{acao.titulo}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function Abas<T extends string>({
+  opcoes,
+  valor,
+  aoMudar,
+}: {
+  opcoes: { valor: T; rotulo: string }[];
+  valor: T;
+  aoMudar: (valor: T) => void;
+}) {
+  return (
+    <View style={estilos.abas} accessibilityRole="tablist">
+      {opcoes.map((opcao) => (
+        <Chip key={opcao.valor} rotulo={opcao.rotulo} ativo={valor === opcao.valor} aoPressionar={() => aoMudar(opcao.valor)} />
+      ))}
+    </View>
+  );
+}
+
 const estilos = StyleSheet.create({
+  secao: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginTop: espaco.xl,
+    marginBottom: espaco.md,
+  },
+  secaoTitulo: {
+    fontSize: texto.subtitulo,
+    fontWeight: '700',
+    color: cores.tinta,
+  },
+  secaoAcao: {
+    fontSize: texto.pequeno,
+    fontWeight: '600',
+    color: cores.laser,
+  },
+  abas: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: espaco.sm,
+  },
   botao: {
-    minHeight: 48,
+    minHeight: tamanho.toque,
     borderRadius: raio.md,
     paddingHorizontal: espaco.lg,
     alignItems: 'center',
@@ -168,7 +229,7 @@ const estilos = StyleSheet.create({
     marginBottom: espaco.xs,
   },
   entrada: {
-    minHeight: 48,
+    minHeight: tamanho.toque,
     borderWidth: 1,
     borderColor: cores.linha,
     borderRadius: raio.md,
@@ -207,7 +268,7 @@ const estilos = StyleSheet.create({
     color: cores.suave,
     textAlign: 'center',
     marginTop: espaco.sm,
-    lineHeight: 21,
+    lineHeight: entrelinha.corpo,
   },
   cartao: {
     backgroundColor: cores.cartao,
@@ -219,7 +280,7 @@ const estilos = StyleSheet.create({
   chip: {
     paddingHorizontal: espaco.md,
     paddingVertical: espaco.sm,
-    borderRadius: 999,
+    borderRadius: raio.total,
     borderWidth: 1,
     borderColor: cores.linha,
     backgroundColor: cores.cartao,

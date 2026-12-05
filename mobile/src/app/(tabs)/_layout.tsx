@@ -1,11 +1,7 @@
 import { Tabs } from 'expo-router/tabs';
-import { Text, type ColorValue } from 'react-native';
 
+import { Icone } from '@/components/Icone';
 import { cores } from '@/theme';
-
-function Icone({ glifo, cor }: { glifo: string; cor: ColorValue }) {
-  return <Text style={{ color: cor, fontSize: 20, fontWeight: '700' }}>{glifo}</Text>;
-}
 
 export default function TabsLayout() {
   return (
@@ -23,22 +19,38 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Perto de mim',
-          tabBarIcon: ({ color }) => <Icone glifo="◎" cor={color} />,
+          title: 'Início',
+          headerTitle: 'Bipe',
+          tabBarIcon: ({ color, focused }) => <Icone nome={focused ? 'home' : 'home-outline'} cor={color} />,
         }}
       />
       <Tabs.Screen
         name="busca"
         options={{
           title: 'Buscar',
-          tabBarIcon: ({ color }) => <Icone glifo="⌕" cor={color} />,
+          tabBarIcon: ({ color, focused }) => <Icone nome={focused ? 'search' : 'search-outline'} cor={color} />,
         }}
       />
       <Tabs.Screen
-        name="diario"
+        name="bipar"
         options={{
-          title: 'Diário',
-          tabBarIcon: ({ color }) => <Icone glifo="☰" cor={color} />,
+          title: 'Bipar',
+          headerTitle: 'Bipar um mercado',
+          tabBarIcon: ({ color }) => <Icone nome="add-circle" cor={color} tamanho={26} />,
+        }}
+      />
+      <Tabs.Screen
+        name="atividade"
+        options={{
+          title: 'Atividade',
+          tabBarIcon: ({ color, focused }) => <Icone nome={focused ? 'pulse' : 'pulse-outline'} cor={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ color, focused }) => <Icone nome={focused ? 'person' : 'person-outline'} cor={color} />,
         }}
       />
     </Tabs>

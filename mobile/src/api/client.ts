@@ -1,11 +1,29 @@
 import type {
   Avaliacao,
+  AvaliacaoDetalhe,
   AvaliacaoRequest,
+  Contagem,
+  Curtida,
+  EscopoAtividade,
+  Evento,
+  Explorar,
+  FiltroMercados,
+  Interacao,
+  ListaDetalhe,
+  ListaRequest,
+  ListaResumo,
+  MembroResumo,
   MercadoDetalhe,
+  MercadoMarcado,
   MercadoResumo,
+  MinhaLista,
   MotivoDenuncia,
+  OrdemAvaliacoes,
   OrdemProximos,
   Pagina,
+  Perfil,
+  Seguindo,
+  SeuAno,
   TokenResponse,
 } from './types';
 
@@ -90,7 +108,7 @@ function mensagemPadrao(status: number): string {
   return 'Algo deu errado. Tente de novo.';
 }
 
-function query(parametros: Record<string, string | number | undefined | null>): string {
+function query(parametros: Record<string, string | number | boolean | undefined | null>): string {
   const partes = Object.entries(parametros)
     .filter(([, valor]) => valor !== undefined && valor !== null && valor !== '')
     .map(([chave, valor]) => `${encodeURIComponent(chave)}=${encodeURIComponent(String(valor))}`);
@@ -104,27 +122,108 @@ export const api = {
   entrar: (email: string, senha: string) =>
     requisitar<TokenResponse>('POST', '/auth/login', { email, senha }),
 
-  buscarMercados: (q: string, cidade?: string, uf?: string, pagina = 0) =>
-    requisitar<Pagina<MercadoResumo>>('GET', `/mercados${query({ q, cidade, uf, pagina })}`),
+  explorar: (uf?: string | null, cidade?: string | null) =>
+    requisitar<Explorar>('GET', `/explorar${query({ uf, cidade })}`),
+
+  mercados: (filtro: FiltroMercados) =>
+    requisitar<Pagina<MercadoResumo>>('GET', `/mercados${query({ ...filtro })}`),
+
+  marcas: (uf?: string, cidade?: string) => requisitar<Contagem[]>('GET', `/mercados/marcas${query({ uf, cidade })}`),
 
   mercadosProximos: (lat: number, lng: number, raio: number, ordem: OrdemProximos) =>
     requisitar<MercadoResumo[]>('GET', `/mercados/proximos${query({ lat, lng, raio, ordem })}`),
 
   mercado: (id: number) => requisitar<MercadoDetalhe>('GET', `/mercados/${id}`),
 
-  avaliacoesDoMercado: (id: number, pagina = 0) =>
-    requisitar<Pagina<Avaliacao>>('GET', `/mercados/${id}/avaliacoes${query({ pagina })}`),
+  avaliacoesDoMercado: (id: number, ordem: OrdemAvaliacoes, pagina = 0) =>
+    requisitar<Pagina<Avaliacao>>('GET', `/mercados/${id}/avaliacoes${query({ ordem, pagina })}`),
+
+  listasDoMercado: (id: number) => requisitar<ListaResumo[]>('GET', `/mercados/${id}/listas`),
+
+  interagir: (id: number, mudanca: Partial<Interacao>) =>
+    requisitar<Interacao>('PUT', `/mercados/${id}/interacao`, mudanca),
 
   avaliar: (mercadoId: number, avaliacao: AvaliacaoRequest) =>
     requisitar<Avaliacao>('POST', `/mercados/${mercadoId}/avaliacoes`, avaliacao),
+
+  avaliacao: (id: number) => requisitar<AvaliacaoDetalhe>('GET', `/avaliacoes/${id}`),
 
   editarAvaliacao: (id: number, avaliacao: AvaliacaoRequest) =>
     requisitar<Avaliacao>('PUT', `/avaliacoes/${id}`, avaliacao),
 
   apagarAvaliacao: (id: number) => requisitar<void>('DELETE', `/avaliacoes/${id}`),
 
+  curtirAvaliacao: (id: number, curtir: boolean) =>
+    requisitar<Curtida>(curtir ? 'POST' : 'DELETE', `/avaliacoes/${id}/curtida`),
+
+  comentarAvaliacao: (id: number, texto: string) =>
+    requisitar<{ id: number }>('POST', `/avaliacoes/${id}/comentarios`, { texto }),
+
+  apagarComentario: (id: number) => requisitar<void>('DELETE', `/comentarios/${id}`),
+
   denunciar: (avaliacaoId: number, motivo: MotivoDenuncia, detalhe?: string) =>
     requisitar<{ id: number }>('POST', `/avaliacoes/${avaliacaoId}/denuncias`, { motivo, detalhe }),
 
-  diario: (pagina = 0) => requisitar<Pagina<Avaliacao>>('GET', `/eu/diario${query({ pagina })}`),
+  listas: (q?: string, pagina = 0) => requisitar<Pagina<ListaResumo>>('GET', `/listas${query({ q, pagina })}`),
+
+  lista: (id: number) => requisitar<ListaDetalhe>('GET', `/listas/${id}`),
+
+  criarLista: (lista: ListaRequest) => requisitar<ListaDetalhe>('POST', '/listas', lista),
+
+  editarLista: (id: number, lista: ListaRequest) => requisitar<ListaDetalhe>('PUT', `/listas/${id}`, lista),
+
+  apagarLista: (id: number) => requisitar<void>('DELETE', `/listas/${id}`),
+
+  adicionarALista: (id: number, mercadoId: number) =>
+    requisitar<ListaDetalhe>('POST', `/listas/${id}/itens`, { mercadoId }),
+
+  tirarDaLista: (id: number, mercadoId: number) => requisitar<void>('DELETE', `/listas/${id}/itens/${mercadoId}`),
+
+  curtirLista: (id: number, curtir: boolean) => requisitar<Curtida>(curtir ? 'POST' : 'DELETE', `/listas/${id}/curtida`),
+
+  comentarLista: (id: number, texto: string) =>
+    requisitar<{ id: number }>('POST', `/listas/${id}/comentarios`, { texto }),
+
+  minhasListas: (mercadoId?: number) => requisitar<MinhaLista[]>('GET', `/eu/listas${query({ mercadoId })}`),
+
+  eu: () => requisitar<Perfil>('GET', '/eu'),
+
+  editarPerfil: (dados: { nomeExibicao: string; bio: string | null; cidade: string | null; uf: string | null }) =>
+    requisitar<Perfil>('PUT', '/eu', dados),
+
+  definirFavoritos: (mercadoIds: number[]) => requisitar<MercadoResumo[]>('PUT', '/eu/favoritos', { mercadoIds }),
+
+  membros: (q?: string, pagina = 0) => requisitar<Pagina<MembroResumo>>('GET', `/membros${query({ q, pagina })}`),
+
+  perfil: (id: number) => requisitar<Perfil>('GET', `/membros/${id}`),
+
+  diarioDe: (id: number, pagina = 0) => requisitar<Pagina<Avaliacao>>('GET', `/membros/${id}/diario${query({ pagina })}`),
+
+  resenhasDe: (id: number, pagina = 0) => requisitar<Pagina<Avaliacao>>('GET', `/membros/${id}/resenhas${query({ pagina })}`),
+
+  mercadosDe: (id: number, colecao: 'mercados' | 'quero-conhecer' | 'curtidas/mercados', pagina = 0) =>
+    requisitar<Pagina<MercadoMarcado>>('GET', `/membros/${id}/${colecao}${query({ pagina })}`),
+
+  resenhasCurtidasPor: (id: number, pagina = 0) =>
+    requisitar<Pagina<Avaliacao>>('GET', `/membros/${id}/curtidas/resenhas${query({ pagina })}`),
+
+  listasCurtidasPor: (id: number, pagina = 0) =>
+    requisitar<Pagina<ListaResumo>>('GET', `/membros/${id}/curtidas/listas${query({ pagina })}`),
+
+  listasDe: (id: number, pagina = 0) => requisitar<Pagina<ListaResumo>>('GET', `/membros/${id}/listas${query({ pagina })}`),
+
+  seguidoresDe: (id: number, pagina = 0) =>
+    requisitar<Pagina<MembroResumo>>('GET', `/membros/${id}/seguidores${query({ pagina })}`),
+
+  seguidosPor: (id: number, pagina = 0) =>
+    requisitar<Pagina<MembroResumo>>('GET', `/membros/${id}/seguindo${query({ pagina })}`),
+
+  seguir: (id: number, seguir: boolean) => requisitar<Seguindo>(seguir ? 'POST' : 'DELETE', `/membros/${id}/seguir`),
+
+  seuAno: (id: number, ano: number) => requisitar<SeuAno>('GET', `/membros/${id}/ano/${ano}`),
+
+  atividade: (escopo: EscopoAtividade, pagina = 0) =>
+    requisitar<Pagina<Evento>>('GET', `/atividade${query({ escopo, pagina })}`),
+
+  atividadeDe: (id: number, pagina = 0) => requisitar<Pagina<Evento>>('GET', `/membros/${id}/atividade${query({ pagina })}`),
 };

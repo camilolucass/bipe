@@ -30,19 +30,22 @@ Fonte completa: documento "Bipe — Especificação do App de Avaliação de Mer
 
 ## Roadmap
 
-| Fase | Escopo | Critério para avançar |
+| Fase | Escopo | Situação |
 | --- | --- | --- |
-| 1 — MVP (P0) | RF01–RF07: conta, busca, perto de mim, página do mercado, avaliar, editar/apagar, denúncia/moderação | 100 avaliações reais |
-| 2 — Social (P1) | Diário, seguir + feed, curtidas, adicionar mercado, "quero conhecer" | 30% dos usuários avaliam |
-| 3 — Escala (P2) | Listas, rankings por cidade/rede, fotos, perfil do mercado, tags | — |
+| 1 — MVP (P0) | RF01–RF07 | Feito (falta login com Google) |
+| 2 — Social (P1) | Diário, seguir + atividade, curtidas e comentários, quero conhecer | Feito, antecipado a pedido (paridade com o Letterboxd) |
+| 3 — Escala (P2) | Listas, tags, rankings, Seu ano no mercado | Feito: listas, tags, navegação por ordem/tipo/rede e Seu ano. Falta: fotos, perfil verificado do mercado |
 
-## Status do app mobile
+## Status do app mobile (2ª versão)
 
-Feito: login/registro, perto de mim (raio e ordem), busca, página do mercado com distribuição e denúncia, avaliação com meia estrela, diário e sair. TypeScript e bundle Android verificados.
-Pendente: editar/apagar a própria avaliação pelo app, escolher data da visita, mapa, login com Google, ícone e splash da marca.
+Abas: Início (explorar), Buscar (mercados com filtros, membros e listas), Bipar, Atividade (Amigos/Você/Recebidas) e Perfil.
+Telas: mercado (visitei/curtir/quero ir/lista, sua nota, amigos, histograma, resenhas, listas, por perto), resenhas do mercado, avaliação com curtidas e comentários, bipar com data/tags/curtiu e modo edição, lista (ver, criar, editar, reordenar, adicionar), perfil e seções, editar perfil com 4 favoritos, Seu ano no mercado, perto de mim.
+Verificado: `tsc`, `expo lint` e bundle Android. Ícones: `@expo/vector-icons` (Ionicons).
+Pendente: mapa, login com Google, ícone e splash da marca, fotos.
 
-## Status da API (1ª entrega)
+## Status da API (2ª entrega)
 
-Feito: RF01 (e-mail e senha), RF02, RF03, RF04, RF05, RF06, RF07, diário básico e importação OSM.
-Resposta de avaliação inclui `mercadoNome` (usado no diário).
-Pendente: login com Google, importação de CNPJ, peso zero para contas com menos de 24 h, logs de acesso de 6 meses, exportar/apagar conta (LGPD).
+Migração `V2__social.sql`: interações (visitado/curtido/quero conhecer com datas), tags, revisita, curtidas, comentários, seguidores, favoritos, listas.
+Pacotes novos: `social`, `lista`, `perfil`, `atividade`, `explorar`. GETs de mercados, avaliações, listas, membros e explorar são públicos; com token, vêm com o seu estado.
+Verificado: todo SQL novo rodado num Postgres 16 + PostGIS com dados de exemplo; Java checado com `javac` contra stubs (sem Maven aqui). Testes de integração novos em `SocialIntegrationTest`.
+Pendente: compilar e rodar os testes no IntelliJ, login com Google, importação de CNPJ, LGPD (exportar/apagar conta).

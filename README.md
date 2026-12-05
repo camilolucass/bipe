@@ -4,10 +4,26 @@ O "Letterboxd dos mercados": avalie supermercados do Brasil em 3 tópicos, escre
 
 | Pasta | O que é | Status |
 | --- | --- | --- |
-| `api/` | API REST em Spring Boot 3 + Java 21 + PostgreSQL/PostGIS | 1ª entrega |
-| `mobile/` | App em React Native (Expo SDK 58 + Expo Router) | 1ª versão: login, perto de mim, busca, mercado, bipar, diário |
+| `api/` | API REST em Spring Boot 3 + Java 21 + PostgreSQL/PostGIS | 2ª entrega: camada social estilo Letterboxd |
+| `mobile/` | App em React Native (Expo SDK 58 + Expo Router) | 2ª versão: Início, Buscar, Bipar, Atividade e Perfil |
 
 A especificação completa está em [`docs/ESPECIFICACAO.md`](docs/ESPECIFICACAO.md); o resumo técnico para o Claude Code, em [`docs/SPEC.md`](docs/SPEC.md).
+
+## O que dá para fazer (igual ao Letterboxd, trocando filme por mercado)
+
+| No Letterboxd | No Bipe |
+| --- | --- |
+| Marcar filme como visto (olho) | **Visitei** — entra sozinho quando você bipa |
+| Curtir o filme (coração) | **Curtir** o mercado, também direto ao bipar |
+| Watchlist | **Quero conhecer** — sai da lista quando você visita |
+| Log no diário com data, nota, review, tags, rewatch | **Bipar**: data da visita, 3 notas, resenha, tags, curtiu; a 2ª visita fica marcada como **revisita** |
+| Página do filme | Página do mercado: contadores (visitas, curtidas, listas, querem ir), sua nota, amigos que foram, histograma, tags, resenhas de amigos/populares/recentes, listas e mercados por perto |
+| Curtir e comentar reviews | Curtir e comentar avaliações |
+| Listas (ranqueadas, públicas) | Listas ranqueadas ou não, públicas ou privadas, com curtidas e comentários |
+| Perfil com 4 favoritos | Perfil com 4 mercados favoritos, números, histograma, resenhas, listas |
+| Seguir e feed de atividade | Seguir + Atividade (Amigos, Você, Recebidas) |
+| Home com populares e reviews | Início: populares da semana, novidades dos amigos, resenhas e listas populares, mais bem avaliados |
+| Year in Review | **Seu ano no mercado**: idas, mercados novos, revisitas, mês a mês, dia da semana, redes e tags favoritas |
 
 ## Como avaliar um mercado
 
@@ -59,16 +75,31 @@ Os testes de integração usam Testcontainers com a imagem `postgis/postgis` e s
 
 | Método e rota | Acesso | Função |
 | --- | --- | --- |
-| `POST /auth/registro` | público | Criar conta (`nomeExibicao`, `email`, `senha`, `aceiteTermos`) |
-| `POST /auth/login` | público | Entrar e receber o JWT |
-| `GET /mercados?q=&cidade=&uf=` | público | Buscar por nome (ignora acentos), cidade ou UF |
-| `GET /mercados/proximos?lat=&lng=&raio=&ordem=` | público | Mercados no raio (1000, 3000, 5000 ou 10000 m), por `DISTANCIA` ou `NOTA` |
-| `GET /mercados/{id}` | público | Detalhe, notas por tópico, distribuição de estrelas e avaliações recentes |
-| `GET /mercados/{id}/avaliacoes` | público | Avaliações paginadas |
-| `POST /mercados/{id}/avaliacoes` | logado | Avaliar |
-| `PUT /avaliacoes/{id}` / `DELETE /avaliacoes/{id}` | autor | Editar ou apagar |
+| `POST /auth/registro` · `POST /auth/login` | público | Criar conta e entrar (JWT) |
+| `GET /explorar?uf=&cidade=` | público | Início: populares da semana, resenhas e listas populares, novidades dos amigos, melhores e membros em destaque |
+| `GET /mercados?q=&cidade=&uf=&marca=&tipo=&ordem=&ocultarVisitados=` | público | Navegar e buscar; `ordem` = `RANKING`, `NOTA`, `POPULARES`, `SEMANA`, `CURTIDOS` ou `NOME` |
+| `GET /mercados/marcas` | público | Redes com mais lojas |
+| `GET /mercados/proximos?lat=&lng=&raio=&ordem=` | público | Raio de 1, 3, 5 ou 10 km |
+| `GET /mercados/{id}` | público | Página completa do mercado (com o seu estado quando logado) |
+| `GET /mercados/{id}/avaliacoes?ordem=POPULARES\|RECENTES\|AMIGOS` | público | Resenhas paginadas |
+| `GET /mercados/{id}/listas` | público | Listas públicas com o mercado |
+| `PUT /mercados/{id}/interacao` | logado | `{visitado, curtido, queroConhecer}` (envie só o que muda) |
+| `POST /mercados/{id}/avaliacoes` | logado | Bipar |
+| `GET /avaliacoes/{id}` | público | Avaliação com comentários |
+| `PUT` / `DELETE /avaliacoes/{id}` | autor | Editar ou apagar |
+| `POST` / `DELETE /avaliacoes/{id}/curtida` | logado | Curtir ou descurtir |
+| `POST /avaliacoes/{id}/comentarios` · `DELETE /comentarios/{id}` | logado | Comentar e apagar (autor, dono do alvo ou moderador) |
 | `POST /avaliacoes/{id}/denuncias` | logado | Denunciar |
-| `GET /eu/diario` | logado | Diário com as minhas visitas |
+| `GET /listas?q=` · `POST /listas` | público · logado | Buscar ou criar lista |
+| `GET` / `PUT` / `DELETE /listas/{id}` | público · dono | Ver, editar (itens na ordem enviada) ou apagar |
+| `POST /listas/{id}/itens` · `DELETE /listas/{id}/itens/{mercadoId}` | dono | Pôr ou tirar mercado |
+| `POST` / `DELETE /listas/{id}/curtida` · `POST /listas/{id}/comentarios` | logado | Curtir e comentar lista |
+| `GET /eu` · `PUT /eu` · `PUT /eu/favoritos` · `GET /eu/listas?mercadoId=` · `GET /eu/diario` | logado | Meu perfil, favoritos, minhas listas e diário |
+| `GET /membros?q=` · `GET /membros/{id}` | público | Buscar pessoas e ver perfil |
+| `GET /membros/{id}/diario`, `/resenhas`, `/mercados`, `/quero-conhecer`, `/listas`, `/curtidas/mercados`, `/curtidas/resenhas`, `/curtidas/listas`, `/seguidores`, `/seguindo`, `/atividade` | público | Seções do perfil |
+| `GET /membros/{id}/ano/{ano}` | público | Seu ano no mercado |
+| `POST` / `DELETE /membros/{id}/seguir` | logado | Seguir |
+| `GET /atividade?escopo=AMIGOS\|EU\|RECEBIDAS` | logado | Feed de atividade |
 | `GET /moderacao/denuncias` / `PATCH /moderacao/denuncias/{id}` | moderador | Fila e decisão (`OCULTAR`, `REJEITAR`, `RESTAURAR`) |
 | `POST /admin/importacoes/osm?uf=SC` | moderador | Importar mercados de uma UF do OpenStreetMap |
 
@@ -86,7 +117,9 @@ Content-Type: application/json
   "notaLimpeza": 5.0,
   "notaQualidade": 2.5,
   "resenha": "Atendimento rápido, mas o hortifrúti estava fraco.",
-  "dataVisita": "2026-12-05"
+  "dataVisita": "2026-12-05",
+  "tags": ["hortifruti", "domingo"],
+  "curtiu": false
 }
 ```
 

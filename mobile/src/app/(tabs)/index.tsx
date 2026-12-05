@@ -1,50 +1,38 @@
-import * as Location from 'expo-location';
-import { router } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { api, ApiError } from '@/api/client';
-import type { MercadoResumo, OrdemProximos } from '@/api/types';
-import { MercadoCartao } from '@/components/cartoes';
-import { Aviso, Carregando, Chip } from '@/components/ui';
-import { cores, espaco, texto } from '@/theme';
+import type { Explorar } from '@/api/types';
+import { useAuth } from '@/auth/AuthContext';
+import { LinhaDeCapas, ListaCartao } from '@/components/capas';
+import { AvaliacaoCartao } from '@/components/cartoes';
+import { Icone, type NomeIcone } from '@/components/Icone';
+import { MembroLinha } from '@/components/social';
+import { Aviso, Carregando, Secao } from '@/components/ui';
+import { formatarNota } from '@/format';
+import { cores, espaco, raio, tamanho, texto } from '@/theme';
 
-const RAIOS = [1000, 3000, 5000, 10000] as const;
-
-type Estado =
-  | { tipo: 'carregando' }
-  | { tipo: 'semPermissao' }
-  | { tipo: 'erro'; mensagem: string }
-  | { tipo: 'pronto'; mercados: MercadoResumo[] };
-
-export default function PertoDeMim() {
-  const [raio, setRaio] = useState<number>(3000);
-  const [ordem, setOrdem] = useState<OrdemProximos>('DISTANCIA');
-  const [estado, setEstado] = useState<Estado>({ tipo: 'carregando' });
+export default function Inicio() {
+  const { usuario } = useAuth();
+  const [dados, setDados] = useState<Explorar | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
   const [atualizando, setAtualizando] = useState(false);
 
   const carregar = useCallback(async () => {
     try {
-      const permissao = await Location.requestForegroundPermissionsAsync();
-      if (permissao.status !== 'granted') {
-        setEstado({ tipo: 'semPermissao' });
-        return;
-      }
-      const posicao = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const mercados = await api.mercadosProximos(posicao.coords.latitude, posicao.coords.longitude, raio, ordem);
-      setEstado({ tipo: 'pronto', mercados });
+      setDados(await api.explorar());
+      setErro(null);
     } catch (e) {
-      setEstado({
-        tipo: 'erro',
-        mensagem: e instanceof ApiError ? e.message : 'Não foi possível descobrir sua localização.',
-      });
+      setErro(e instanceof ApiError ? e.message : 'Não foi possível carregar o início.');
     }
-  }, [raio, ordem]);
+  }, []);
 
-  useEffect(() => {
-    setEstado({ tipo: 'carregando' });
-    void carregar();
-  }, [carregar]);
+  useFocusEffect(
+    useCallback(() => {
+      void carregar();
+    }, [carregar]),
+  );
 
   async function atualizar() {
     setAtualizando(true);
@@ -52,89 +40,143 @@ export default function PertoDeMim() {
     setAtualizando(false);
   }
 
-  const filtros = (
-    <View style={estilos.filtros}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {RAIOS.map((r) => (
-          <Chip key={r} rotulo={`${r / 1000} km`} ativo={raio === r} aoPressionar={() => setRaio(r)} />
-        ))}
-        <View style={estilos.separador} />
-        <Chip rotulo="Mais perto" ativo={ordem === 'DISTANCIA'} aoPressionar={() => setOrdem('DISTANCIA')} />
-        <Chip rotulo="Melhor nota" ativo={ordem === 'NOTA'} aoPressionar={() => setOrdem('NOTA')} />
-      </ScrollView>
-    </View>
-  );
-
-  if (estado.tipo === 'carregando') {
-    return (
-      <View style={{ flex: 1 }}>
-        {filtros}
-        <Carregando />
-      </View>
+  if (!dados) {
+    return erro ? (
+      <Aviso titulo="Algo deu errado" mensagem={erro} acao={{ titulo: 'Tentar de novo', aoPressionar: atualizar }} />
+    ) : (
+      <Carregando />
     );
   }
 
-  if (estado.tipo === 'semPermissao') {
-    return (
-      <Aviso
-        titulo="Sem acesso à localização"
-        mensagem="Libere a localização para ver mercados perto de você, ou busque pelo nome."
-        acao={{ titulo: 'Buscar mercado', aoPressionar: () => router.push('/busca') }}
-      />
-    );
-  }
-
-  if (estado.tipo === 'erro') {
-    return (
-      <View style={{ flex: 1 }}>
-        {filtros}
-        <Aviso titulo="Algo deu errado" mensagem={estado.mensagem} acao={{ titulo: 'Tentar de novo', aoPressionar: atualizar }} />
-      </View>
-    );
-  }
+  const abrirMercado = (id: number) => router.push(`/mercado/${id}`);
 
   return (
-    <FlatList
-      data={estado.mercados}
-      keyExtractor={(mercado) => String(mercado.id)}
-      contentContainerStyle={estilos.lista}
-      ListHeaderComponent={filtros}
+    <ScrollView
+      contentContainerStyle={estilos.conteudo}
       refreshControl={<RefreshControl refreshing={atualizando} onRefresh={atualizar} tintColor={cores.laser} />}
-      renderItem={({ item }) => (
-        <MercadoCartao mercado={item} aoPressionar={() => router.push(`/mercado/${item.id}`)} />
-      )}
-      ListEmptyComponent={
-        <Aviso
-          titulo="Nenhum mercado neste raio"
-          mensagem="Aumente o raio ou busque pelo nome. O catálogo ainda está crescendo."
+    >
+      <View style={estilos.atalhos}>
+        <Atalho icone="navigate-outline" rotulo="Perto de mim" aoPressionar={() => router.push('/perto')} />
+        <Atalho icone="add-circle" rotulo="Bipar" aoPressionar={() => router.push('/bipar')} />
+        <Atalho icone="list" rotulo="Nova lista" aoPressionar={() => router.push('/lista/editar')} />
+      </View>
+
+      <Secao titulo="Populares da semana" acao={{ titulo: 'Ver mais', aoPressionar: () => router.push({ pathname: '/busca', params: { ordem: 'SEMANA' } }) }} />
+      {dados.popularesDaSemana.length === 0 ? (
+        <Text style={estilos.vazio}>Nenhum mercado no catálogo ainda.</Text>
+      ) : (
+        <LinhaDeCapas
+          itens={dados.popularesDaSemana}
+          mercadoDe={(mercado) => mercado}
+          legendaDe={(mercado) => (mercado.poucasAvaliacoes ? undefined : `★ ${formatarNota(mercado.notaGeral)}`)}
+          aoPressionar={(mercado) => abrirMercado(mercado.id)}
         />
-      }
-      ListFooterComponent={
-        estado.mercados.length > 0 ? <Text style={estilos.atribuicao}>Mercados © OpenStreetMap contributors</Text> : undefined
-      }
-    />
+      )}
+
+      <Secao titulo="Novidades dos amigos" acao={{ titulo: 'Atividade', aoPressionar: () => router.push('/atividade') }} />
+      {dados.novidadesDosAmigos.length === 0 ? (
+        <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/busca', params: { aba: 'membros' } })} style={estilos.convite}>
+          <Icone nome="people-outline" cor={cores.laser} />
+          <Text style={estilos.conviteTexto}>Siga outras pessoas para ver onde elas andam comprando.</Text>
+        </Pressable>
+      ) : (
+        dados.novidadesDosAmigos.slice(0, 4).map((avaliacao) => <AvaliacaoCartao key={avaliacao.id} avaliacao={avaliacao} mostrarMercado />)
+      )}
+
+      {dados.resenhasPopulares.length > 0 ? (
+        <>
+          <Secao titulo="Resenhas populares" />
+          {dados.resenhasPopulares.map((avaliacao) => (
+            <AvaliacaoCartao key={avaliacao.id} avaliacao={avaliacao} mostrarMercado />
+          ))}
+        </>
+      ) : null}
+
+      {dados.listasPopulares.length > 0 ? (
+        <>
+          <Secao titulo="Listas populares" acao={{ titulo: 'Ver mais', aoPressionar: () => router.push({ pathname: '/busca', params: { aba: 'listas' } }) }} />
+          {dados.listasPopulares.map((lista) => (
+            <ListaCartao key={lista.id} lista={lista} aoPressionar={() => router.push(`/lista/${lista.id}`)} />
+          ))}
+        </>
+      ) : null}
+
+      {dados.melhoresAvaliados.length > 0 ? (
+        <>
+          <Secao titulo="Mais bem avaliados" acao={{ titulo: 'Ranking', aoPressionar: () => router.push({ pathname: '/busca', params: { ordem: 'RANKING' } }) }} />
+          <LinhaDeCapas
+            itens={dados.melhoresAvaliados}
+            mercadoDe={(mercado) => mercado}
+            notaDe={(mercado) => (mercado.poucasAvaliacoes ? null : mercado.notaGeral)}
+            aoPressionar={(mercado) => abrirMercado(mercado.id)}
+          />
+        </>
+      ) : null}
+
+      {dados.membrosEmDestaque.length > 0 ? (
+        <>
+          <Secao titulo="Quem está bipando" />
+          {dados.membrosEmDestaque.map((membro) => (
+            <MembroLinha key={membro.id} membro={membro} euId={usuario?.id} />
+          ))}
+        </>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+function Atalho({ icone, rotulo, aoPressionar }: { icone: NomeIcone; rotulo: string; aoPressionar: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={aoPressionar} style={({ pressed }) => [estilos.atalho, pressed && estilos.pressionado]}>
+      <Icone nome={icone} cor={cores.laser} />
+      <Text style={estilos.atalhoTexto}>{rotulo}</Text>
+    </Pressable>
   );
 }
 
 const estilos = StyleSheet.create({
-  lista: {
-    paddingHorizontal: espaco.lg,
-    paddingBottom: espaco.xl,
+  conteudo: {
+    padding: espaco.lg,
+    paddingBottom: espaco.xxl,
   },
-  filtros: {
-    paddingVertical: espaco.md,
-    paddingHorizontal: espaco.lg,
-    marginHorizontal: -espaco.lg,
+  pressionado: {
+    opacity: 0.85,
   },
-  separador: {
-    width: 1,
-    backgroundColor: cores.linha,
-    marginRight: espaco.sm,
+  atalhos: {
+    flexDirection: 'row',
+    gap: espaco.sm,
   },
-  atribuicao: {
-    fontSize: texto.pequeno - 1,
+  atalho: {
+    flex: 1,
+    minHeight: tamanho.toque + espaco.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: espaco.xs,
+    borderRadius: raio.md,
+    borderWidth: 1,
+    borderColor: cores.linha,
+    backgroundColor: cores.cartao,
+  },
+  atalhoTexto: {
+    fontSize: texto.pequeno,
+    fontWeight: '600',
+    color: cores.tinta,
+  },
+  vazio: {
+    fontSize: texto.corpo,
     color: cores.suave,
-    textAlign: 'center',
-    marginTop: espaco.sm,
+  },
+  convite: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.md,
+    padding: espaco.lg,
+    borderRadius: raio.lg,
+    backgroundColor: cores.laserSuave,
+  },
+  conviteTexto: {
+    flex: 1,
+    fontSize: texto.corpo,
+    color: cores.tinta,
   },
 });

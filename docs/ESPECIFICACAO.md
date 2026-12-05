@@ -123,6 +123,24 @@ Catálogo próprio a partir de dados abertos (OpenStreetMap + CNPJ da Receita); 
 
 **Casos de borda:** mercado fechado (CNPJ baixado) aparece como "Fechado" com as avaliações antigas; mercado sem avaliação mostra "Seja o primeiro a avaliar"; sem localização, busca por cidade.
 
+## Paridade com o Letterboxd
+
+O Bipe copia o modelo de interação do Letterboxd, trocando filme por mercado:
+
+| Letterboxd | Bipe | Regra |
+| --- | --- | --- |
+| Visto (olho) | Visitei | Marcado ao bipar; não dá para desmarcar se há visita no diário |
+| Curtir filme | Curtir mercado | Também pelo coração na tela de bipar |
+| Watchlist | Quero conhecer | Sai sozinho quando o mercado é visitado |
+| Diary entry (data, nota, review, tags, rewatch) | Bipe no diário | Data da visita, 3 notas, resenha, até 10 tags, curtiu; a partir da 2ª visita vira revisita |
+| Página do filme | Página do mercado | Contadores, sua nota, amigos que foram, histograma, tags populares, resenhas de amigos/populares/recentes, listas, mercados por perto |
+| Reviews com curtidas e comentários | Avaliações com curtidas e comentários | Só avaliações com resenha aparecem como "resenhas" |
+| Listas | Listas | Ranqueadas ou não, públicas ou privadas, até 250 mercados, com observação por item |
+| 4 favoritos no perfil | 4 mercados favoritos | Ordem escolhida pelo usuário |
+| Seguir + Activity | Seguir + Atividade | Amigos, Você e Recebidas (curtidas, comentários, novos seguidores) |
+| Home / Popular | Início | Populares da semana, novidades dos amigos, resenhas e listas populares, melhores avaliados |
+| Year in Review | Seu ano no mercado | Idas, mercados distintos e novos, revisitas, mês a mês, dia da semana, histograma, redes e tags |
+
 ## Requisitos
 
 **P0 — obrigatórios no MVP**
@@ -218,7 +236,7 @@ Levantamento técnico, não parecer jurídico: os Termos de Uso devem passar por
 | --- | --- | --- | --- |
 | 0 — Descoberta | 1–2 semanas | Validar tópicos, medir cobertura OSM, protótipo das telas | Tópicos fechados |
 | 1 — MVP (P0) | 6–8 semanas | RF01–RF07, catálogo importado, 1 cidade-piloto | 100 avaliações reais |
-| 2 — Social (P1) | 4–6 semanas | Diário, feed, seguir, adicionar mercado, quero conhecer | 30% dos usuários avaliam |
+| 2 — Social (P1) | 4–6 semanas | Diário, feed, seguir, adicionar mercado, quero conhecer (feito, exceto adicionar mercado) | 30% dos usuários avaliam |
 | 3 — Escala (P2) | Contínuo | Listas, rankings, perfil do mercado, Brasil inteiro | — |
 
 ## Fontes
