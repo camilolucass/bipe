@@ -11,6 +11,14 @@ public record UsuarioAtual(Long id, boolean moderador) {
         return new UsuarioAtual(Long.valueOf(jwt.getSubject()), moderador);
     }
 
+    public static UsuarioAtual opcional(Jwt jwt) {
+        return jwt == null ? null : de(jwt);
+    }
+
+    public static Long idOuNulo(Jwt jwt) {
+        return jwt == null ? null : Long.valueOf(jwt.getSubject());
+    }
+
     private static boolean iterableContem(Iterable<?> itens, String valor) {
         for (Object item : itens) {
             if (valor.equals(String.valueOf(item))) {

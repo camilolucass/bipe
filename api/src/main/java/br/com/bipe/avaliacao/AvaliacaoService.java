@@ -4,11 +4,18 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.bipe.auth.UsuarioAtual;
+import br.com.bipe.avaliacao.AvaliacaoDtos.AvaliacaoDetalhe;
 import br.com.bipe.avaliacao.AvaliacaoDtos.AvaliacaoRequest;
 import br.com.bipe.avaliacao.AvaliacaoDtos.AvaliacaoResponse;
 import br.com.bipe.avaliacao.AvaliacaoDtos.DenunciaCriada;
@@ -23,6 +30,7 @@ import br.com.bipe.mercado.MercadoRepository;
 import br.com.bipe.mercado.StatusMercado;
 import br.com.bipe.moderacao.Denuncia;
 import br.com.bipe.moderacao.DenunciaRepository;
+import br.com.bipe.social.InteracaoService;
 
 @Service
 public class AvaliacaoService {
@@ -34,16 +42,20 @@ public class AvaliacaoService {
     private final MercadoRepository mercados;
     private final DenunciaRepository denuncias;
     private final EstatisticaService estatisticas;
+    private final InteracaoService interacoes;
+    private final NamedParameterJdbcTemplate jdbc;
     private final BipeProperties propriedades;
 
     public AvaliacaoService(AvaliacaoRepository avaliacoes, AvaliacaoConsultas consultas, MercadoRepository mercados,
-                            DenunciaRepository denuncias, EstatisticaService estatisticas,
-                            BipeProperties propriedades) {
+                            DenunciaRepository denuncias, EstatisticaService estatisticas, InteracaoService interacoes,
+                            NamedParameterJdbcTemplate jdbc, BipeProperties propriedades) {
         this.avaliacoes = avaliacoes;
         this.consultas = consultas;
         this.mercados = mercados;
         this.denuncias = denuncias;
         this.estatisticas = estatisticas;
+        this.interacoes = interacoes;
+        this.jdbc = jdbc;
         this.propriedades = propriedades;
     }
 
@@ -60,10 +72,13 @@ public class AvaliacaoService {
             throw new LimiteExcedidoException("Você atingiu o limite de avaliações das últimas 24 horas");
         }
         Avaliacao avaliacao = new Avaliacao(usuario.id(), mercadoId);
+        avaliacao.marcarRevisita(avaliacoes.existsByUsuarioIdAndMercadoId(usuario.id(), mercadoId));
         preencher(avaliacao, requisicao);
         avaliacoes.saveAndFlush(avaliacao);
+        salvarTags(avaliacao.getId(), requisicao.tags());
+        interacoes.registrarVisita(usuario.id(), mercadoId, requisicao.curtiu());
         estatisticas.recalcular(mercadoId);
-        return resposta(avaliacao.getId());
+        return resposta(avaliacao.getId(), usuario.id());
     }
 
     @Transactional
@@ -74,8 +89,12 @@ public class AvaliacaoService {
         }
         preencher(avaliacao, requisicao);
         avaliacoes.saveAndFlush(avaliacao);
+        salvarTags(avaliacao.getId(), requisicao.tags());
+        if (requisicao.curtiu() != null) {
+            interacoes.atualizar(usuario.id(), avaliacao.getMercadoId(), null, requisicao.curtiu(), null);
+        }
         estatisticas.recalcular(avaliacao.getMercadoId());
-        return resposta(avaliacao.getId());
+        return resposta(avaliacao.getId(), usuario.id());
     }
 
     @Transactional
@@ -88,6 +107,15 @@ public class AvaliacaoService {
         avaliacoes.delete(avaliacao);
         avaliacoes.flush();
         estatisticas.recalcular(mercadoId);
+    }
+
+    @Transactional(readOnly = true)
+    public AvaliacaoDetalhe detalhe(UsuarioAtual usuario, Long avaliacaoId) {
+        Long viewer = usuario == null ? null : usuario.id();
+        AvaliacaoResponse avaliacao = consultas.porId(avaliacaoId, viewer)
+                .orElseThrow(() -> new NaoEncontradoException("Avaliação não encontrada"));
+        boolean moderador = usuario != null && usuario.moderador();
+        return new AvaliacaoDetalhe(avaliacao, consultas.comentariosDaAvaliacao(avaliacaoId, viewer, moderador));
     }
 
     @Transactional
@@ -118,13 +146,32 @@ public class AvaliacaoService {
                 dataVisita);
     }
 
+    private void salvarTags(Long avaliacaoId, List<String> tags) {
+        if (tags == null) {
+            return;
+        }
+        MapSqlParameterSource alvo = new MapSqlParameterSource("avaliacao", avaliacaoId);
+        jdbc.update("DELETE FROM avaliacao_tag WHERE avaliacao_id = :avaliacao", alvo);
+        Set<String> normalizadas = new LinkedHashSet<>();
+        for (String tag : tags) {
+            String limpa = tag == null ? "" : tag.strip().toLowerCase(Locale.ROOT).replaceAll("\\s+", "-").replace(",", "");
+            if (!limpa.isEmpty()) {
+                normalizadas.add(limpa.length() > 40 ? limpa.substring(0, 40) : limpa);
+            }
+        }
+        for (String tag : normalizadas) {
+            jdbc.update("INSERT INTO avaliacao_tag (avaliacao_id, tag) VALUES (:avaliacao, :tag)",
+                    new MapSqlParameterSource().addValue("avaliacao", avaliacaoId).addValue("tag", tag));
+        }
+    }
+
     private Avaliacao buscar(Long avaliacaoId) {
         return avaliacoes.findById(avaliacaoId)
                 .orElseThrow(() -> new NaoEncontradoException("Avaliação não encontrada"));
     }
 
-    private AvaliacaoResponse resposta(Long avaliacaoId) {
-        return consultas.porId(avaliacaoId)
+    private AvaliacaoResponse resposta(Long avaliacaoId, Long viewer) {
+        return consultas.porId(avaliacaoId, viewer)
                 .orElseThrow(() -> new NaoEncontradoException("Avaliação não encontrada"));
     }
 

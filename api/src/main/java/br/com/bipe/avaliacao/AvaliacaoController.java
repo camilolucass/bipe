@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.bipe.auth.UsuarioAtual;
+import br.com.bipe.avaliacao.AvaliacaoDtos.AvaliacaoDetalhe;
 import br.com.bipe.avaliacao.AvaliacaoDtos.AvaliacaoRequest;
 import br.com.bipe.avaliacao.AvaliacaoDtos.AvaliacaoResponse;
 import br.com.bipe.avaliacao.AvaliacaoDtos.DenunciaCriada;
@@ -41,6 +42,11 @@ public class AvaliacaoController {
         return service.criar(UsuarioAtual.de(jwt), mercadoId, requisicao);
     }
 
+    @GetMapping("/avaliacoes/{id}")
+    public AvaliacaoDetalhe detalhe(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return service.detalhe(UsuarioAtual.opcional(jwt), id);
+    }
+
     @PutMapping("/avaliacoes/{id}")
     public AvaliacaoResponse atualizar(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id,
                                        @Valid @RequestBody AvaliacaoRequest requisicao) {
@@ -65,6 +71,6 @@ public class AvaliacaoController {
                                             @RequestParam(defaultValue = "0") @Min(0) int pagina,
                                             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int tamanho) {
         Long usuarioId = UsuarioAtual.de(jwt).id();
-        return Pagina.de(consultas.porUsuario(usuarioId, tamanho + 1, pagina * tamanho), pagina, tamanho);
+        return Pagina.de(consultas.porUsuario(usuarioId, false, usuarioId, tamanho + 1, pagina * tamanho), pagina, tamanho);
     }
 }

@@ -46,6 +46,9 @@ public class Avaliacao {
     @Column(nullable = false)
     private boolean oculta;
 
+    @Column(nullable = false)
+    private boolean revisita;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
@@ -71,6 +74,10 @@ public class Avaliacao {
         this.resenha = resenha;
         this.dataVisita = dataVisita;
         this.atualizadoEm = Instant.now();
+    }
+
+    public void marcarRevisita(boolean revisita) {
+        this.revisita = revisita;
     }
 
     public void ocultar() {
@@ -119,6 +126,10 @@ public class Avaliacao {
 
     public boolean isOculta() {
         return oculta;
+    }
+
+    public boolean isRevisita() {
+        return revisita;
     }
 
     public Instant getCriadoEm() {

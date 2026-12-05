@@ -7,8 +7,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.bipe.avaliacao.AvaliacaoConsultas;
+import br.com.bipe.avaliacao.AvaliacaoDtos.OrdemAvaliacoes;
+import br.com.bipe.common.Contagem;
 import br.com.bipe.common.NaoEncontradoException;
 import br.com.bipe.common.RegraNegocioException;
+import br.com.bipe.lista.ListaConsultas;
+import br.com.bipe.mercado.MercadoDtos.FiltroMercados;
 import br.com.bipe.mercado.MercadoDtos.MercadoDetalhe;
 import br.com.bipe.mercado.MercadoDtos.MercadoResumo;
 import br.com.bipe.mercado.MercadoDtos.OrdemProximos;
@@ -17,26 +21,24 @@ import br.com.bipe.mercado.MercadoDtos.OrdemProximos;
 public class MercadoService {
 
     public static final Set<Integer> RAIOS_PERMITIDOS = Set.of(1000, 3000, 5000, 10000);
-    private static final int AVALIACOES_RECENTES = 10;
     private static final int LIMITE_PROXIMOS = 100;
 
     private final MercadoRepository mercados;
     private final MercadoConsultas consultas;
     private final AvaliacaoConsultas avaliacoes;
+    private final ListaConsultas listas;
 
-    public MercadoService(MercadoRepository mercados, MercadoConsultas consultas, AvaliacaoConsultas avaliacoes) {
+    public MercadoService(MercadoRepository mercados, MercadoConsultas consultas, AvaliacaoConsultas avaliacoes,
+                          ListaConsultas listas) {
         this.mercados = mercados;
         this.consultas = consultas;
         this.avaliacoes = avaliacoes;
+        this.listas = listas;
     }
 
     @Transactional(readOnly = true)
-    public List<MercadoResumo> buscar(String texto, String cidade, String uf, int pagina, int tamanho) {
-        boolean semFiltro = vazio(texto) && vazio(cidade) && vazio(uf);
-        if (semFiltro) {
-            throw new RegraNegocioException("Informe um nome, uma cidade ou uma UF para buscar");
-        }
-        return consultas.buscar(texto, cidade, uf, tamanho + 1, pagina * tamanho);
+    public List<MercadoResumo> buscar(FiltroMercados filtro, Long viewer, int pagina, int tamanho) {
+        return consultas.buscar(filtro, viewer, tamanho + 1, pagina * tamanho);
     }
 
     @Transactional(readOnly = true)
@@ -48,11 +50,17 @@ public class MercadoService {
     }
 
     @Transactional(readOnly = true)
-    public MercadoDetalhe detalhe(Long id) {
+    public List<Contagem> marcas(String uf, String cidade) {
+        return consultas.marcas(uf, cidade, 40);
+    }
+
+    @Transactional(readOnly = true)
+    public MercadoDetalhe detalhe(Long id, Long viewer) {
         Mercado mercado = mercados.findById(id)
                 .orElseThrow(() -> new NaoEncontradoException("Mercado não encontrado"));
         MercadoResumo resumo = consultas.resumoPorId(id)
                 .orElseThrow(() -> new NaoEncontradoException("Mercado não encontrado"));
+        boolean logado = viewer != null;
         return new MercadoDetalhe(
                 mercado.getId(),
                 mercado.getNome(),
@@ -68,10 +76,14 @@ public class MercadoService {
                 mercado.getStatus(),
                 consultas.estatisticas(resumo),
                 consultas.distribuicaoEstrelas(id),
-                avaliacoes.porMercado(id, AVALIACOES_RECENTES, 0));
-    }
-
-    private static boolean vazio(String valor) {
-        return valor == null || valor.isBlank();
+                consultas.contadores(id),
+                logado ? consultas.minhaInteracao(id, viewer) : null,
+                logado ? consultas.amigos(id, viewer, 12) : List.of(),
+                consultas.tagsPopulares(id, 8),
+                avaliacoes.porMercado(id, OrdemAvaliacoes.POPULARES, viewer, 3, 0),
+                avaliacoes.porMercado(id, OrdemAvaliacoes.RECENTES, viewer, 5, 0),
+                logado ? avaliacoes.porMercado(id, OrdemAvaliacoes.AMIGOS, viewer, 3, 0) : List.of(),
+                listas.comMercado(id, viewer, 3),
+                consultas.parecidos(resumo, mercado.getTipo(), 6));
     }
 }

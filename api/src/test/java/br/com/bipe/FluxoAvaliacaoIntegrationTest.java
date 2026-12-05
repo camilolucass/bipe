@@ -49,7 +49,7 @@ class FluxoAvaliacaoIntegrationTest {
 
     @BeforeEach
     void limparECriarMercado() {
-        jdbc.execute("TRUNCATE denuncia, avaliacao, mercado_estatistica, mercado, usuario RESTART IDENTITY CASCADE");
+        jdbc.execute("TRUNCATE denuncia, comentario, lista, avaliacao, mercado_estatistica, mercado, usuario RESTART IDENTITY CASCADE");
         mercadoId = jdbc.queryForObject("""
                 INSERT INTO mercado (nome, cidade, uf, latitude, longitude, osm_id)
                 VALUES ('Mercado São João Teste', 'Lauro Müller', 'SC', -28.3912, -49.3871, 'node/1')
