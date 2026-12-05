@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: bipe-api
+  datasource:
+    url: ${BIPE_DB_URL:jdbc:postgresql://localhost:5432/bipe}
+    username: ${BIPE_DB_USER:bipe}
+    password: ${BIPE_DB_PASSWORD:bipe}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+
+server:
+  error:
+    include-message: always
+
+bipe:
+  jwt:
+    segredo: ${BIPE_JWT_SECRET:troque-este-segredo-de-desenvolvimento-do-bipe-32-bytes}
+    validade-horas: 168
+  ranking:
+    peso-confianca: 10
+    media-padrao: 3.5
+  avaliacao:
+    limite-diario: 10
+    minimo-para-destaque: 3
+  importacao:
+    overpass-url: ${BIPE_OVERPASS_URL:https://overpass-api.de/api/interpreter}

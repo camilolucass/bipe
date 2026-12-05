@@ -1,0 +1,57 @@
+{
+  "version": 0.6,
+  "elements": [
+    {
+      "type": "node",
+      "id": 1001,
+      "lat": -28.3912,
+      "lon": -49.3871,
+      "tags": {
+        "shop": "supermarket",
+        "name": "Supermercado Exemplo",
+        "brand": "Rede Exemplo",
+        "addr:street": "Rua Central",
+        "addr:housenumber": "120",
+        "addr:suburb": "Centro",
+        "addr:city": "Lauro Müller",
+        "addr:postcode": "88880000"
+      }
+    },
+    {
+      "type": "way",
+      "id": 2002,
+      "center": { "lat": -28.3150, "lon": -49.2970 },
+      "tags": {
+        "shop": "wholesale",
+        "name": "Atacarejo Exemplo",
+        "addr:postcode": "1234"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3003,
+      "lat": -28.4000,
+      "lon": -49.3900,
+      "tags": { "shop": "supermarket" }
+    },
+    {
+      "type": "node",
+      "id": 4004,
+      "lat": -28.4100,
+      "lon": -49.3950,
+      "tags": { "shop": "bakery", "name": "Padaria Exemplo" }
+    },
+    {
+      "type": "relation",
+      "id": 5005,
+      "tags": { "shop": "convenience", "name": "Sem Coordenada" }
+    },
+    {
+      "type": "node",
+      "id": 6006,
+      "lat": -28.4200,
+      "lon": -49.4000,
+      "tags": { "shop": "convenience", "name": "  Mercadinho do Bairro  ", "addr:neighbourhood": "Vila Nova" }
+    }
+  ]
+}
