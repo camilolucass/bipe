@@ -17,11 +17,12 @@ import br.com.bipe.avaliacao.AvaliacaoDtos.AvaliacaoResponse;
 public class AvaliacaoConsultas {
 
     private static final String SELECT = """
-            SELECT a.id, a.mercado_id, a.usuario_id, u.nome_exibicao,
+            SELECT a.id, a.mercado_id, m.nome AS mercado_nome, a.usuario_id, u.nome_exibicao,
                    a.nota_atendimento, a.nota_limpeza, a.nota_qualidade, a.nota_media,
                    a.resenha, a.data_visita, a.criado_em, a.atualizado_em
             FROM avaliacao a
             JOIN usuario u ON u.id = a.usuario_id
+            JOIN mercado m ON m.id = a.mercado_id
             """;
 
     private final NamedParameterJdbcTemplate jdbc;
@@ -63,6 +64,7 @@ public class AvaliacaoConsultas {
         return new AvaliacaoResponse(
                 rs.getLong("id"),
                 rs.getLong("mercado_id"),
+                rs.getString("mercado_nome"),
                 new Autor(rs.getLong("usuario_id"), rs.getString("nome_exibicao")),
                 rs.getBigDecimal("nota_atendimento"),
                 rs.getBigDecimal("nota_limpeza"),

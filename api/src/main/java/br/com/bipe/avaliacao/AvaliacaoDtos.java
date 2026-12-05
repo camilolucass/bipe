@@ -30,6 +30,7 @@ public final class AvaliacaoDtos {
     public record AvaliacaoResponse(
             Long id,
             Long mercadoId,
+            String mercadoNome,
             Autor autor,
             BigDecimal notaAtendimento,
             BigDecimal notaLimpeza,

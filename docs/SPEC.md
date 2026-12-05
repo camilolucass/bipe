@@ -36,7 +36,13 @@ Fonte completa: documento "Bipe — Especificação do App de Avaliação de Mer
 | 2 — Social (P1) | Diário, seguir + feed, curtidas, adicionar mercado, "quero conhecer" | 30% dos usuários avaliam |
 | 3 — Escala (P2) | Listas, rankings por cidade/rede, fotos, perfil do mercado, tags | — |
 
+## Status do app mobile
+
+Feito: login/registro, perto de mim (raio e ordem), busca, página do mercado com distribuição e denúncia, avaliação com meia estrela, diário e sair. TypeScript e bundle Android verificados.
+Pendente: editar/apagar a própria avaliação pelo app, escolher data da visita, mapa, login com Google, ícone e splash da marca.
+
 ## Status da API (1ª entrega)
 
 Feito: RF01 (e-mail e senha), RF02, RF03, RF04, RF05, RF06, RF07, diário básico e importação OSM.
+Resposta de avaliação inclui `mercadoNome` (usado no diário).
 Pendente: login com Google, importação de CNPJ, peso zero para contas com menos de 24 h, logs de acesso de 6 meses, exportar/apagar conta (LGPD).
