@@ -7,7 +7,7 @@ O "Letterboxd dos mercados": avalie supermercados do Brasil em 3 tópicos, escre
 | `api/` | API REST em Spring Boot 3 + Java 21 + PostgreSQL/PostGIS | 1ª entrega |
 | `mobile/` | App em React Native (Expo) | próxima etapa |
 
-A especificação completa está em [`docs/SPEC.md`](docs/SPEC.md).
+A especificação completa está em [`docs/ESPECIFICACAO.md`](docs/ESPECIFICACAO.md); o resumo técnico para o Claude Code, em [`docs/SPEC.md`](docs/SPEC.md).
 
 ## Como avaliar um mercado
 
