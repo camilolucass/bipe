@@ -22,7 +22,7 @@ docker compose up -d                 # banco
 cd api && mvn spring-boot:run        # API em http://localhost:8080
 cd api && mvn test                   # testes (integração usa Testcontainers e precisa do Docker)
 cd mobile && npm install             # .npmrc usa legacy-peer-deps
-cd mobile && npx expo start          # app no Expo Go (EXPO_PUBLIC_API_URL no .env)
+cd mobile && npx expo start          # app no Expo Go (sem .env usa o IP do PC na porta 8080)
 cd mobile && npx tsc --noEmit && npx expo lint
 ```
 
@@ -57,14 +57,18 @@ Feito e enviado ao GitHub (`camilolucass/bipe`):
 - Visual do Claude Design aplicado no app (passo 2): cores ajustadas, fontes Space Grotesk/Inter/JetBrains Mono via `useFonts`, barra de abas com "Bipar" em destaque, picote (`<Picote />` e `<Secao picote>`), Início com saudação e região, "Seu ano" como cupom.
 - Cidade-piloto (passo 3): Lauro Müller e Orleans (SC), em `bipe.piloto` no `application.yml`. `GET /piloto` é público e o Início filtra pela UF do piloto (toque na região mostra o Brasil todo).
 
-Verificado só no ambiente do Claude na nuvem: todo o SQL rodou num Postgres com PostGIS; o Java passou numa checagem de tipos com stubs (o Maven era bloqueado lá); o app passou em `tsc`, `expo lint` e no bundle Android.
+Verificado no PC do Lucas em 06/12/2026 (Windows, IntelliJ, Docker Desktop com Engine 29):
+- `mvn test`: 36 testes, 0 falhas, incluindo os de integração com Testcontainers. O Docker 29 exige Testcontainers 1.21.4 ou mais novo (fixado no `pom.xml`).
+- `docker compose up -d` e `mvn spring-boot:run`: API no ar em `http://localhost:8080`.
+- Importação do piloto contra o Overpass de verdade: 6 mercados (4 em Orleans, 2 em Lauro Müller), todos com cidade e tipo, nenhum com endereço (o OpenStreetMap não tem `addr:street` para eles).
+- Conta de teste com papel MODERADOR no banco local; e-mail e senha em `api/.env` (fora do Git).
 
-**Nunca foi feito:** compilar a API com Maven de verdade, rodar `mvn test` (inclui `FluxoAvaliacaoIntegrationTest`, `SocialIntegrationTest` e os testes novos do `OverpassParserTest`), abrir o app num celular e rodar a importação do piloto (o Overpass era bloqueado na nuvem, então a consulta por município nunca foi testada contra o servidor real).
+**Ainda não foi feito:** abrir o app num celular.
 
 ## Próximos passos (nesta ordem)
 
-1. Rodar de ponta a ponta: `docker compose up -d`, `mvn test`, `mvn spring-boot:run`, `npm install` e `npx expo start`. Corrigir o que quebrar.
-2. Importar o piloto (`POST /admin/importacoes/piloto` com um moderador) e conferir no app se os mercados de Lauro Müller e Orleans aparecem com nome, endereço e cidade. Se faltar mercado no OpenStreetMap, anotar para o "não achei meu mercado".
+1. Abrir o app no celular: `cd mobile`, `npm install`, `npx expo start` e ler o QR com o Expo Go (celular e PC na mesma rede; liberar Java e Node no firewall do Windows). Conferir se os 6 mercados do piloto aparecem.
+2. Endereço dos mercados do piloto: o OSM não tem. Decidir entre preencher à mão pela moderação, buscar por geocodificação reversa (Nominatim) ou deixar o usuário sugerir. Listar os mercados de Lauro Müller e Orleans que faltam no OSM para o "não achei meu mercado".
 3. Revisar o visual no celular contra o canvas do Claude Design e ajustar o que destoar.
 4. Antes de lançar: login com Google, exportar e apagar conta (LGPD), "não achei meu mercado" (RF11), peso zero para contas com menos de 24 h, ícone e splash.
 5. Colocar no ar: hospedar API + Postgres com PostGIS, build de teste com EAS, 10 a 20 testadores.

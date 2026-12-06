@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+
 import type {
   Avaliacao,
   AvaliacaoDetalhe,
@@ -28,7 +30,12 @@ import type {
   TokenResponse,
 } from './types';
 
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:8080').replace(/\/$/, '');
+function enderecoPadrao(): string {
+  const host = Constants.expoConfig?.hostUri?.split(':')[0];
+  return host ? `http://${host}:8080` : 'http://10.0.2.2:8080';
+}
+
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || enderecoPadrao()).replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(

@@ -29,7 +29,7 @@ A sessão (token JWT) fica guardada com `expo-secure-store` e expira junto com o
 ## Rodando
 
 1. Suba a API (veja o README da raiz).
-2. Copie `.env.example` para `.env` e coloque o IP do computador onde a API roda. No emulador Android, `http://10.0.2.2:8080` já funciona sem `.env`.
+2. No Expo Go, o app chama a API no mesmo IP do computador que roda o `expo start`, na porta 8080. Só crie o `.env` (copiando o `.env.example`) se a API estiver em outro endereço. No emulador Android sem Expo Go, o padrão é `http://10.0.2.2:8080`.
 3. Instale e rode:
 
 ```bash
