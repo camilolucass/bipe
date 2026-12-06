@@ -225,7 +225,7 @@ Levantamento técnico, não parecer jurídico: os Termos de Uso devem passar por
 
 **Em aberto**
 
-- [ ] Cidade-piloto (ex.: sul de SC).
+- [x] Cidade-piloto: Lauro Müller e Orleans (SC). Pode crescer para as cidades vizinhas.
 - [ ] Atacarejos, hortifrútis e conveniência entram no catálogo?
 - [ ] Conta apagada: a avaliação some ou fica anônima?
 - [ ] Registrar a marca Bipe no INPI e garantir domínio e perfis.

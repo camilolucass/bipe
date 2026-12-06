@@ -1,6 +1,6 @@
 # DESIGN.md — Bipe
 
-Sistema visual desenhado no Claude Design: https://claude.ai/artifact/4go8DhhnUKhas76AmzejZZ (canvas "Bipe — visual do aplicativo", com 9 telas e o quadro "Sistema visual").
+Aplicado no app em 06/12/2026 (`src/theme.ts`, fontes carregadas em `src/app/_layout.tsx`). Sistema visual desenhado no Claude Design: https://claude.ai/artifact/4go8DhhnUKhas76AmzejZZ (canvas "Bipe — visual do aplicativo", com 9 telas e o quadro "Sistema visual").
 
 **Direção: "cupom fiscal".** Papel creme, tinta quase preta e o vermelho do laser do caixa. Números e datas em fonte mono, como num cupom. Linhas tracejadas de picote separam as seções. Cada mercado tem uma "capa" colorida com as iniciais, no papel do pôster do Letterboxd.
 
@@ -35,7 +35,7 @@ Capas dos mercados (`cores.capas`), todas com texto branco acima de 4,5:1: `#C23
 | Metadados e números (datas, contagens, distâncias, "128 NOTAS") | JetBrains Mono | 12, maiúsculas nos rótulos | 500 |
 | Rótulo da aba e nome na capa | Inter | 11 (`texto.mini`) | 600 |
 
-No app: `expo-font` com os pacotes `@expo-google-fonts/space-grotesk`, `@expo-google-fonts/inter` e `@expo-google-fonts/jetbrains-mono` (confirme versões e uso na documentação do Expo SDK 58). Crie entradas `fonte.titulo`, `fonte.corpo` e `fonte.mono` no tema.
+No app: `useFonts` do `expo-font` com `@expo-google-fonts/space-grotesk`, `inter` e `jetbrains-mono` (importados por peso, ex. `@expo-google-fonts/inter/400Regular`). No tema, `fonte.titulo`, `corpo`, `medio`, `seminegrito`, `negrito`, `mono` e `monoNegrito`. Com fonte própria o peso vem da família, então os estilos usam `fontFamily` e não `fontWeight`.
 
 ## Espaço, forma e toque
 

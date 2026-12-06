@@ -4,7 +4,7 @@ import type { ListaResumo, MercadoMini } from '@/api/types';
 import { Estrelas } from '@/components/Estrelas';
 import { Icone } from '@/components/Icone';
 import { indiceDe, iniciais, plural } from '@/format';
-import { cores, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 export function corDaCapa(mercado: MercadoMini): string {
   return cores.capas[indiceDe(mercado.nome, cores.capas.length)];
@@ -145,13 +145,13 @@ const estilos = StyleSheet.create({
     overflow: 'hidden',
   },
   sigla: {
+    fontFamily: fonte.negrito,
     color: cores.cartao,
-    fontWeight: '900',
   },
   capaNome: {
+    fontFamily: fonte.negrito,
     color: cores.cartao,
     fontSize: texto.mini,
-    fontWeight: '700',
   },
   rodapeCapa: {
     flexDirection: 'row',
@@ -160,6 +160,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.xs,
   },
   legenda: {
+    fontFamily: fonte.mono,
     flexShrink: 1,
     fontSize: texto.mini,
     color: cores.suave,
@@ -188,8 +189,8 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   siglaPilha: {
+    fontFamily: fonte.negrito,
     color: cores.cartao,
-    fontWeight: '900',
     fontSize: texto.pequeno,
   },
   lista: {
@@ -207,11 +208,12 @@ const estilos = StyleSheet.create({
     marginLeft: espaco.md,
   },
   listaTitulo: {
+    fontFamily: fonte.negrito,
     fontSize: texto.corpo,
-    fontWeight: '700',
     color: cores.tinta,
   },
   listaMeta: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
   },

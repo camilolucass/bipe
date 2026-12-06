@@ -8,7 +8,7 @@ import { EstrelasInput } from '@/components/Estrelas';
 import { Icone } from '@/components/Icone';
 import { Botao, Carregando, Cartao, Chip } from '@/components/ui';
 import { formatarData, formatarNota, hojeIso } from '@/format';
-import { cores, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 const LIMITE_RESENHA = 1000;
 const LIMITE_TAGS = 10;
@@ -236,8 +236,8 @@ const estilos = StyleSheet.create({
     padding: espaco.lg,
   },
   mercado: {
+    fontFamily: fonte.titulo,
     fontSize: texto.titulo,
-    fontWeight: '800',
     color: cores.tinta,
   },
   linhaData: {
@@ -247,8 +247,8 @@ const estilos = StyleSheet.create({
     marginTop: espaco.md,
   },
   rotuloData: {
+    fontFamily: fonte.seminegrito,
     fontSize: texto.corpo,
-    fontWeight: '600',
     color: cores.tinta,
   },
   datas: {
@@ -257,6 +257,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.sm,
   },
   entradaData: {
+    fontFamily: fonte.corpo,
     flex: 1,
     minHeight: tamanho.toque - espaco.sm,
     borderWidth: 1,
@@ -271,6 +272,7 @@ const estilos = StyleSheet.create({
     borderColor: cores.erro,
   },
   dica: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.lg,
@@ -285,16 +287,17 @@ const estilos = StyleSheet.create({
     alignItems: 'baseline',
   },
   topicoRotulo: {
+    fontFamily: fonte.negrito,
     fontSize: texto.corpo,
-    fontWeight: '700',
     color: cores.tinta,
   },
   topicoNota: {
+    fontFamily: fonte.titulo,
     fontSize: texto.subtitulo,
-    fontWeight: '800',
     color: cores.laser,
   },
   pergunta: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.xs / 2,
@@ -307,17 +310,19 @@ const estilos = StyleSheet.create({
     minHeight: tamanho.toque,
   },
   curtirTexto: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.tinta,
   },
   rotulo: {
+    fontFamily: fonte.seminegrito,
     fontSize: texto.pequeno,
-    fontWeight: '600',
     color: cores.tinta,
     marginTop: espaco.md,
     marginBottom: espaco.xs,
   },
   resenha: {
+    fontFamily: fonte.corpo,
     minHeight: tamanho.capa + espaco.lg,
     borderRadius: raio.md,
     borderWidth: 1,
@@ -328,6 +333,7 @@ const estilos = StyleSheet.create({
     color: cores.tinta,
   },
   contador: {
+    fontFamily: fonte.mono,
     fontSize: texto.mini,
     color: cores.suave,
     textAlign: 'right',
@@ -351,10 +357,12 @@ const estilos = StyleSheet.create({
     borderColor: cores.quero,
   },
   tagTexto: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.quero,
   },
   entradaTag: {
+    fontFamily: fonte.corpo,
     minHeight: tamanho.toque,
     borderWidth: 1,
     borderColor: cores.linha,
@@ -371,6 +379,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.sm,
   },
   erro: {
+    fontFamily: fonte.corpo,
     color: cores.erro,
     fontSize: texto.pequeno,
     marginTop: espaco.sm,
@@ -383,6 +392,7 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.fundo,
   },
   media: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     textAlign: 'center',

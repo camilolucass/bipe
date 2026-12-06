@@ -9,9 +9,9 @@ import { MercadoCapa } from '@/components/capas';
 import { AvaliacaoCartao } from '@/components/cartoes';
 import { Barras, Histograma } from '@/components/graficos';
 import { Icone } from '@/components/Icone';
-import { Aviso, Carregando, Cartao, Secao } from '@/components/ui';
+import { Aviso, Carregando, Cartao, Picote, Secao } from '@/components/ui';
 import { anoAtual, formatarNota } from '@/format';
-import { cores, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, tamanho, texto } from '@/theme';
 
 const MESES = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const DIAS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -89,13 +89,24 @@ export default function SeuAnoTela() {
       <Stack.Screen options={{ title: titulo }} />
       {seletor}
 
-      <View style={estilos.destaques}>
-        <Destaque valor={dados.visitas} rotulo="idas ao mercado" />
-        <Destaque valor={dados.mercadosDistintos} rotulo="mercados diferentes" />
-        <Destaque valor={dados.mercadosNovos} rotulo="primeiras visitas" />
-        <Destaque valor={dados.revisitas} rotulo="revisitas" />
-        <Destaque valor={dados.resenhas} rotulo="resenhas escritas" />
-        <Destaque valor={formatarNota(dados.notaMedia)} rotulo="nota média" />
+      <View style={estilos.cupom} accessible accessibilityLabel={`Cupom do ano ${ano}: ${dados.visitas} idas ao mercado, ${dados.mercadosDistintos} mercados diferentes, nota média ${formatarNota(dados.notaMedia)}`}>
+        <Text style={estilos.cupomTopo}>BIPE · CUPOM DO ANO</Text>
+        <Text style={estilos.cupomSub}>{ano === anoAtual() ? `01/01 A ${hojeCurto()}/${ano}` : `01/01 A 31/12/${ano}`}</Text>
+        <Picote estilo={estilos.cupomPicote} />
+        <LinhaCupom rotulo="IDAS AO MERCADO" valor={dados.visitas} />
+        <LinhaCupom rotulo="MERCADOS DIFERENTES" valor={dados.mercadosDistintos} />
+        <LinhaCupom rotulo="PRIMEIRAS VISITAS" valor={dados.mercadosNovos} />
+        <LinhaCupom rotulo="REVISITAS" valor={dados.revisitas} />
+        <LinhaCupom rotulo="RESENHAS ESCRITAS" valor={dados.resenhas} />
+        <LinhaCupom rotulo="DIAS DE MERCADO" valor={dados.diasDeMercado} />
+        <LinhaCupom rotulo="NOTA MÉDIA" valor={`${formatarNota(dados.notaMedia)} ★`} />
+        <Picote estilo={estilos.cupomPicote} />
+        <View style={estilos.cupomTotal}>
+          <Text style={estilos.cupomTotalRotulo}>TOTAL DE BIPES</Text>
+          <Text style={estilos.cupomTotalValor}>{dados.visitas}</Text>
+        </View>
+        <CodigoDeBarras semente={ano * 31 + dados.visitas} />
+        <Text style={estilos.cupomRodape}>OBRIGADO PELA PREFERÊNCIA</Text>
       </View>
 
       <Secao titulo="Mês a mês" />
@@ -165,11 +176,30 @@ export default function SeuAnoTela() {
   );
 }
 
-function Destaque({ valor, rotulo }: { valor: number | string; rotulo: string }) {
+function hojeCurto(): string {
+  const hoje = new Date();
+  return `${String(hoje.getDate()).padStart(2, '0')}/${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function LinhaCupom({ rotulo, valor }: { rotulo: string; valor: number | string }) {
   return (
-    <View style={estilos.destaque}>
-      <Text style={estilos.destaqueValor}>{valor}</Text>
-      <Text style={estilos.destaqueRotulo}>{rotulo}</Text>
+    <View style={estilos.linhaCupom}>
+      <Text style={estilos.linhaCupomRotulo}>{rotulo}</Text>
+      <View style={estilos.pontilhado}>
+        <View style={estilos.pontilhadoLinha} />
+      </View>
+      <Text style={estilos.linhaCupomValor}>{valor}</Text>
+    </View>
+  );
+}
+
+function CodigoDeBarras({ semente }: { semente: number }) {
+  const barras = Array.from({ length: 34 }, (_, indice) => 1 + ((semente * (indice + 7) * 2654435761) >>> 0) % 4);
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={estilos.codigo}>
+      {barras.map((largura, indice) => (
+        <View key={indice} style={[estilos.barraCodigo, { width: largura }]} />
+      ))}
     </View>
   );
 }
@@ -185,6 +215,91 @@ function Ranking({ posicao, nome, qtd }: { posicao: number; nome: string; qtd: n
 }
 
 const estilos = StyleSheet.create({
+  cupom: {
+    padding: espaco.lg + espaco.xs,
+    backgroundColor: cores.cartao,
+    borderWidth: 1,
+    borderColor: cores.linha,
+    borderRadius: espaco.xs,
+  },
+  cupomTopo: {
+    fontFamily: fonte.monoNegrito,
+    fontSize: texto.pequeno,
+    letterSpacing: 1,
+    color: cores.tinta,
+    textAlign: 'center',
+  },
+  cupomSub: {
+    fontFamily: fonte.mono,
+    fontSize: texto.mini + 1,
+    color: cores.suave,
+    textAlign: 'center',
+    marginTop: espaco.xs,
+  },
+  cupomPicote: {
+    marginTop: espaco.md,
+    marginBottom: espaco.sm,
+  },
+  linhaCupom: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: espaco.xs,
+    marginTop: espaco.sm,
+  },
+  linhaCupomRotulo: {
+    fontFamily: fonte.mono,
+    fontSize: texto.pequeno,
+    color: cores.tinta,
+  },
+  pontilhado: {
+    flex: 1,
+    height: 2,
+    overflow: 'hidden',
+    marginBottom: espaco.xs,
+  },
+  pontilhadoLinha: {
+    height: espaco.sm,
+    borderWidth: 2,
+    borderColor: cores.linha,
+    borderStyle: 'dotted',
+  },
+  linhaCupomValor: {
+    fontFamily: fonte.monoNegrito,
+    fontSize: texto.pequeno,
+    color: cores.tinta,
+  },
+  cupomTotal: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+  },
+  cupomTotalRotulo: {
+    fontFamily: fonte.monoNegrito,
+    fontSize: texto.corpo,
+    color: cores.tinta,
+  },
+  cupomTotalValor: {
+    fontFamily: fonte.titulo,
+    fontSize: texto.numero,
+    color: cores.laser,
+  },
+  codigo: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: espaco.xs / 2,
+    height: tamanho.toque - espaco.xs,
+    marginTop: espaco.md,
+  },
+  barraCodigo: {
+    backgroundColor: cores.tinta,
+  },
+  cupomRodape: {
+    fontFamily: fonte.mono,
+    fontSize: texto.mini,
+    color: cores.suave,
+    textAlign: 'center',
+    marginTop: espaco.sm,
+  },
   conteudo: {
     padding: espaco.lg,
     paddingBottom: espaco.xxl,
@@ -197,33 +312,12 @@ const estilos = StyleSheet.create({
     paddingVertical: espaco.md,
   },
   ano: {
+    fontFamily: fonte.titulo,
     fontSize: texto.titulo,
-    fontWeight: '800',
     color: cores.tinta,
   },
-  destaques: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: espaco.md,
-  },
-  destaque: {
-    width: '30%',
-    flexGrow: 1,
-    padding: espaco.md,
-    borderRadius: raio.lg,
-    backgroundColor: cores.tinta,
-  },
-  destaqueValor: {
-    fontSize: texto.titulo,
-    fontWeight: '900',
-    color: cores.estrela,
-  },
-  destaqueRotulo: {
-    fontSize: texto.pequeno,
-    color: cores.cartao,
-    marginTop: espaco.xs,
-  },
   legenda: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.md,
@@ -239,13 +333,13 @@ const estilos = StyleSheet.create({
     gap: espaco.md,
   },
   tag: {
+    fontFamily: fonte.seminegrito,
     fontSize: texto.corpo,
     color: cores.quero,
-    fontWeight: '600',
   },
   tagQtd: {
+    fontFamily: fonte.mono,
     color: cores.suave,
-    fontWeight: '400',
   },
   ranking: {
     flexDirection: 'row',
@@ -255,17 +349,19 @@ const estilos = StyleSheet.create({
     borderBottomColor: cores.linha,
   },
   rankingPosicao: {
+    fontFamily: fonte.titulo,
     width: espaco.xl,
     fontSize: texto.subtitulo,
-    fontWeight: '800',
     color: cores.laser,
   },
   rankingNome: {
+    fontFamily: fonte.corpo,
     flex: 1,
     fontSize: texto.corpo,
     color: cores.tinta,
   },
   rankingQtd: {
+    fontFamily: fonte.mono,
     fontSize: texto.pequeno,
     color: cores.suave,
   },

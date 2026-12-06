@@ -28,3 +28,8 @@ bipe:
     minimo-para-destaque: 3
   importacao:
     overpass-url: ${BIPE_OVERPASS_URL:https://overpass-api.de/api/interpreter}
+  piloto:
+    uf: SC
+    cidades:
+      - Lauro Müller
+      - Orleans

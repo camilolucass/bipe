@@ -7,7 +7,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { MercadoCartao } from '@/components/cartoes';
 import { Icone } from '@/components/Icone';
 import { Aviso, Secao } from '@/components/ui';
-import { cores, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 interface EscolherMercadoProps {
   aoEscolher: (mercado: MercadoResumo) => void;
@@ -145,11 +145,13 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.cartao,
   },
   entrada: {
+    fontFamily: fonte.corpo,
     flex: 1,
     fontSize: texto.corpo,
     color: cores.tinta,
   },
   dica: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.sm,

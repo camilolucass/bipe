@@ -10,7 +10,7 @@ import { MercadoCartao } from '@/components/cartoes';
 import { Icone } from '@/components/Icone';
 import { MembroLinha } from '@/components/social';
 import { Abas, Aviso, Chip } from '@/components/ui';
-import { cores, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 type Aba = 'mercados' | 'membros' | 'listas';
 
@@ -215,6 +215,7 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.cartao,
   },
   entrada: {
+    fontFamily: fonte.corpo,
     flex: 1,
     fontSize: texto.corpo,
     color: cores.tinta,
@@ -228,6 +229,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'space-between',
   },
   alternarTexto: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.tinta,
   },
@@ -245,9 +247,9 @@ const estilos = StyleSheet.create({
     marginBottom: espaco.md,
   },
   pertoTexto: {
+    fontFamily: fonte.seminegrito,
     flex: 1,
     fontSize: texto.corpo,
-    fontWeight: '600',
     color: cores.tinta,
   },
 });

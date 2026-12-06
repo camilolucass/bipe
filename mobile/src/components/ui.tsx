@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { cores, entrelinha, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, entrelinha, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 interface BotaoProps {
   titulo: string;
@@ -126,21 +126,33 @@ export function Chip({ rotulo, ativo, aoPressionar }: ChipProps) {
 interface SecaoProps {
   titulo: string;
   acao?: { titulo: string; aoPressionar: () => void };
+  picote?: boolean;
   estilo?: StyleProp<ViewStyle>;
 }
 
-export function Secao({ titulo, acao, estilo }: SecaoProps) {
+export function Picote({ estilo }: { estilo?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[estilos.secao, estilo]}>
-      <Text accessibilityRole="header" style={estilos.secaoTitulo}>
-        {titulo}
-      </Text>
-      {acao ? (
-        <Pressable accessibilityRole="link" onPress={acao.aoPressionar} hitSlop={8}>
-          <Text style={estilos.secaoAcao}>{acao.titulo}</Text>
-        </Pressable>
-      ) : null}
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[estilos.picote, estilo]}>
+      <View style={estilos.picoteLinha} />
     </View>
+  );
+}
+
+export function Secao({ titulo, acao, picote, estilo }: SecaoProps) {
+  return (
+    <>
+      {picote ? <Picote /> : null}
+      <View style={[estilos.secao, picote && estilos.secaoAposPicote, estilo]}>
+        <Text accessibilityRole="header" style={estilos.secaoTitulo}>
+          {titulo}
+        </Text>
+        {acao ? (
+          <Pressable accessibilityRole="link" onPress={acao.aoPressionar} hitSlop={8}>
+            <Text style={estilos.secaoAcao}>{acao.titulo}</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    </>
   );
 }
 
@@ -170,14 +182,29 @@ const estilos = StyleSheet.create({
     marginTop: espaco.xl,
     marginBottom: espaco.md,
   },
+  secaoAposPicote: {
+    marginTop: espaco.lg,
+  },
+  picote: {
+    height: 2,
+    overflow: 'hidden',
+    marginTop: espaco.xl,
+  },
+  picoteLinha: {
+    height: espaco.sm,
+    borderWidth: 2,
+    borderColor: cores.linha,
+    borderStyle: 'dashed',
+    borderRadius: 1,
+  },
   secaoTitulo: {
+    fontFamily: fonte.titulo,
     fontSize: texto.subtitulo,
-    fontWeight: '700',
     color: cores.tinta,
   },
   secaoAcao: {
+    fontFamily: fonte.seminegrito,
     fontSize: texto.pequeno,
-    fontWeight: '600',
     color: cores.laser,
   },
   abas: {
@@ -210,8 +237,8 @@ const estilos = StyleSheet.create({
     opacity: 0.85,
   },
   botaoRotulo: {
+    fontFamily: fonte.negrito,
     fontSize: texto.corpo,
-    fontWeight: '700',
   },
   rotuloPrimario: {
     color: cores.cartao,
@@ -223,12 +250,13 @@ const estilos = StyleSheet.create({
     marginBottom: espaco.lg,
   },
   campoRotulo: {
+    fontFamily: fonte.seminegrito,
     fontSize: texto.pequeno,
-    fontWeight: '600',
     color: cores.tinta,
     marginBottom: espaco.xs,
   },
   entrada: {
+    fontFamily: fonte.corpo,
     minHeight: tamanho.toque,
     borderWidth: 1,
     borderColor: cores.linha,
@@ -242,6 +270,7 @@ const estilos = StyleSheet.create({
     borderColor: cores.erro,
   },
   erroTexto: {
+    fontFamily: fonte.corpo,
     color: cores.erro,
     fontSize: texto.pequeno,
     marginTop: espaco.xs,
@@ -258,12 +287,13 @@ const estilos = StyleSheet.create({
     paddingVertical: espaco.xxl,
   },
   avisoTitulo: {
+    fontFamily: fonte.titulo,
     fontSize: texto.subtitulo,
-    fontWeight: '700',
     color: cores.tinta,
     textAlign: 'center',
   },
   avisoMensagem: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.suave,
     textAlign: 'center',
@@ -291,8 +321,8 @@ const estilos = StyleSheet.create({
     borderColor: cores.tinta,
   },
   chipTexto: {
+    fontFamily: fonte.seminegrito,
     fontSize: texto.pequeno,
-    fontWeight: '600',
     color: cores.tinta,
   },
   chipTextoAtivo: {

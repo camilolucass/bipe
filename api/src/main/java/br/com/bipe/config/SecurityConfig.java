@@ -35,7 +35,7 @@ public class SecurityConfig {
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(regras -> regras
                         .requestMatchers(HttpMethod.POST, "/auth/registro", "/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/mercados/**", "/avaliacoes/**", "/listas/**", "/membros/**", "/explorar").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/mercados/**", "/avaliacoes/**", "/listas/**", "/membros/**", "/explorar", "/piloto").permitAll()
                         .requestMatchers("/moderacao/**", "/admin/**").hasRole("MODERADOR")
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())

@@ -1,5 +1,7 @@
 package br.com.bipe.importacao;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,8 +24,13 @@ public class ImportacaoController {
     }
 
     @PostMapping("/osm")
-    public ResumoImportacao importarOsm(@RequestParam String uf) {
-        return service.importarUf(uf);
+    public ResumoImportacao importarOsm(@RequestParam String uf, @RequestParam(required = false) List<String> cidades) {
+        return cidades == null || cidades.isEmpty() ? service.importarUf(uf) : service.importarCidades(uf, cidades);
+    }
+
+    @PostMapping("/piloto")
+    public ResumoImportacao importarPiloto() {
+        return service.importarPiloto();
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

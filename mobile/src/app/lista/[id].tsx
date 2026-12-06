@@ -10,7 +10,7 @@ import { Icone } from '@/components/Icone';
 import { abrirMembro, Avatar } from '@/components/social';
 import { Aviso, Botao, Carregando, Secao } from '@/components/ui';
 import { formatarData, plural } from '@/format';
-import { cores, entrelinha, espaco, tamanho, texto } from '@/theme';
+import { cores, entrelinha, espaco, fonte, tamanho, texto } from '@/theme';
 
 export default function ListaTela() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -163,8 +163,8 @@ const estilos = StyleSheet.create({
     paddingBottom: espaco.xxl,
   },
   editar: {
+    fontFamily: fonte.seminegrito,
     color: cores.laser,
-    fontWeight: '600',
     fontSize: texto.corpo,
   },
   autor: {
@@ -173,21 +173,24 @@ const estilos = StyleSheet.create({
     gap: espaco.sm,
   },
   autorNome: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
   },
   titulo: {
+    fontFamily: fonte.titulo,
     fontSize: texto.titulo,
-    fontWeight: '800',
     color: cores.tinta,
     marginTop: espaco.md,
   },
   meta: {
+    fontFamily: fonte.mono,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.xs,
   },
   descricao: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     lineHeight: entrelinha.corpo,
     color: cores.tinta,
@@ -206,6 +209,7 @@ const estilos = StyleSheet.create({
     minHeight: tamanho.toque,
   },
   acaoTexto: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
   },
@@ -215,14 +219,15 @@ const estilos = StyleSheet.create({
     gap: espaco.sm,
   },
   posicao: {
+    fontFamily: fonte.titulo,
     width: espaco.xl,
     fontSize: texto.subtitulo,
-    fontWeight: '800',
     color: cores.laser,
     marginTop: espaco.lg,
     textAlign: 'center',
   },
   observacao: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     fontStyle: 'italic',

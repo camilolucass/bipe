@@ -22,6 +22,7 @@ import type {
   OrdemProximos,
   Pagina,
   Perfil,
+  Piloto,
   Seguindo,
   SeuAno,
   TokenResponse,
@@ -121,6 +122,8 @@ export const api = {
 
   entrar: (email: string, senha: string) =>
     requisitar<TokenResponse>('POST', '/auth/login', { email, senha }),
+
+  piloto: () => requisitar<Piloto>('GET', '/piloto'),
 
   explorar: (uf?: string | null, cidade?: string | null) =>
     requisitar<Explorar>('GET', `/explorar${query({ uf, cidade })}`),

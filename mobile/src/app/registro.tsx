@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
 import { Botao, Campo } from '@/components/ui';
-import { cores, espaco, raio, texto } from '@/theme';
+import { cores, espaco, fonte, raio, texto } from '@/theme';
 
 export default function Registro() {
   const { registrar } = useAuth();
@@ -98,6 +98,7 @@ const estilos = StyleSheet.create({
     padding: espaco.xl,
   },
   intro: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.suave,
     marginBottom: espaco.xl,
@@ -124,16 +125,18 @@ const estilos = StyleSheet.create({
     borderColor: cores.laser,
   },
   check: {
+    fontFamily: fonte.negrito,
     color: cores.cartao,
-    fontWeight: '900',
   },
   aceiteTexto: {
+    fontFamily: fonte.corpo,
     flex: 1,
     fontSize: texto.pequeno,
     color: cores.tinta,
     lineHeight: 19,
   },
   erro: {
+    fontFamily: fonte.corpo,
     color: cores.erro,
     fontSize: texto.pequeno,
     marginBottom: espaco.md,

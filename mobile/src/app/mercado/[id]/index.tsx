@@ -13,7 +13,7 @@ import { Icone, type NomeIcone } from '@/components/Icone';
 import { abrirMembro, Avatar } from '@/components/social';
 import { Aviso, Botao, Carregando, Cartao, Secao } from '@/components/ui';
 import { formatarDistancia, formatarNota, local, plural } from '@/format';
-import { cores, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, tamanho, texto } from '@/theme';
 
 const TIPOS: Record<string, string> = {
   SUPERMERCADO: 'Supermercado',
@@ -109,7 +109,7 @@ export default function Mercado() {
             <Cartao estilo={estilos.acoes}>
               <View style={estilos.botoesAcao}>
                 <BotaoAcao icone={minha.visitado ? 'eye' : 'eye-outline'} rotulo={minha.visitado ? 'Visitei' : 'Visitar'} ativo={minha.visitado} cor={cores.visitado} aoPressionar={() => void alternar('visitado')} />
-                <BotaoAcao icone={minha.curtido ? 'heart' : 'heart-outline'} rotulo="Curtir" ativo={minha.curtido} cor={cores.curtido} aoPressionar={() => void alternar('curtido')} />
+                <BotaoAcao icone={minha.curtido ? 'heart' : 'heart-outline'} rotulo={minha.curtido ? 'Curti' : 'Curtir'} ativo={minha.curtido} cor={cores.curtido} aoPressionar={() => void alternar('curtido')} />
                 <BotaoAcao icone={minha.queroConhecer ? 'time' : 'time-outline'} rotulo="Quero ir" ativo={minha.queroConhecer} cor={cores.quero} aoPressionar={() => void alternar('queroConhecer')} />
                 <BotaoAcao
                   icone="add"
@@ -267,6 +267,7 @@ function Contador({ icone, cor, valor, rotulo }: { icone: NomeIcone; cor: string
     <View style={estilos.contador} accessible accessibilityLabel={`${valor} ${rotulo}`}>
       <Icone nome={icone} cor={cor} tamanho={14} />
       <Text style={estilos.contadorValor}>{valor}</Text>
+      <Text style={estilos.contadorRotulo}>{rotulo}</Text>
     </View>
   );
 }
@@ -330,23 +331,26 @@ const estilos = StyleSheet.create({
     marginLeft: espaco.lg,
   },
   nome: {
+    fontFamily: fonte.titulo,
     fontSize: texto.titulo,
-    fontWeight: '800',
     color: cores.tinta,
   },
   meta: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.xs,
   },
   fechado: {
+    fontFamily: fonte.seminegrito,
     marginTop: espaco.sm,
     color: cores.erro,
-    fontWeight: '600',
   },
   contadores: {
     flexDirection: 'row',
-    gap: espaco.lg,
+    flexWrap: 'wrap',
+    rowGap: espaco.sm,
+    columnGap: espaco.md,
     paddingHorizontal: espaco.lg,
     marginTop: espaco.lg,
   },
@@ -356,9 +360,14 @@ const estilos = StyleSheet.create({
     gap: espaco.xs,
   },
   contadorValor: {
+    fontFamily: fonte.monoNegrito,
     fontSize: texto.pequeno,
-    fontWeight: '700',
     color: cores.tinta,
+  },
+  contadorRotulo: {
+    fontFamily: fonte.corpo,
+    fontSize: texto.mini + 1,
+    color: cores.suave,
   },
   corpo: {
     paddingHorizontal: espaco.lg,
@@ -376,8 +385,8 @@ const estilos = StyleSheet.create({
     gap: espaco.xs,
   },
   botaoAcaoRotulo: {
+    fontFamily: fonte.seminegrito,
     fontSize: texto.mini,
-    fontWeight: '600',
     color: cores.suave,
   },
   minhaNota: {
@@ -389,6 +398,7 @@ const estilos = StyleSheet.create({
     borderTopColor: cores.linha,
   },
   minhaNotaRotulo: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
   },
@@ -401,11 +411,12 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
   },
   notaNumero: {
+    fontFamily: fonte.titulo,
     fontSize: texto.numero,
-    fontWeight: '900',
     color: cores.tinta,
   },
   notaQtd: {
+    fontFamily: fonte.mono,
     fontSize: texto.mini,
     color: cores.suave,
     marginTop: espaco.xs,
@@ -425,6 +436,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.sm,
   },
   topicoRotulo: {
+    fontFamily: fonte.corpo,
     width: tamanho.capa - espaco.sm,
     fontSize: texto.pequeno,
     color: cores.tinta,
@@ -442,10 +454,10 @@ const estilos = StyleSheet.create({
     borderRadius: espaco.xs,
   },
   topicoNota: {
+    fontFamily: fonte.negrito,
     width: espaco.xxl + espaco.xs,
     textAlign: 'right',
     fontSize: texto.pequeno,
-    fontWeight: '700',
     color: cores.tinta,
   },
   tags: {
@@ -455,15 +467,9 @@ const estilos = StyleSheet.create({
     marginTop: espaco.md,
   },
   tag: {
+    fontFamily: fonte.medio,
     fontSize: texto.pequeno,
     color: cores.quero,
-    paddingHorizontal: espaco.sm,
-    paddingVertical: espaco.xs,
-    borderRadius: raio.total,
-    backgroundColor: cores.cartao,
-    borderWidth: 1,
-    borderColor: cores.linha,
-    overflow: 'hidden',
   },
   amigo: {
     alignItems: 'center',
@@ -479,14 +485,17 @@ const estilos = StyleSheet.create({
     minHeight: espaco.md,
   },
   vazio: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.suave,
   },
   endereco: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.tinta,
   },
   atribuicao: {
+    fontFamily: fonte.corpo,
     fontSize: texto.mini,
     color: cores.suave,
     textAlign: 'center',

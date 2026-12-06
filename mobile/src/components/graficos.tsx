@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { cores, espaco, raio, texto } from '@/theme';
+import { cores, espaco, fonte, raio, texto } from '@/theme';
 
 const ALTURA = 72;
 
@@ -70,11 +70,13 @@ const estilos = StyleSheet.create({
     marginTop: espaco.xs,
   },
   rotulo: {
+    fontFamily: fonte.mono,
     fontSize: texto.mini,
     color: cores.suave,
     marginTop: espaco.xs,
   },
   valor: {
+    fontFamily: fonte.mono,
     fontSize: texto.mini,
     color: cores.suave,
     marginBottom: espaco.xs / 2,

@@ -7,7 +7,7 @@ import type { Comentario } from '@/api/types';
 import { Icone } from '@/components/Icone';
 import { Avatar } from '@/components/social';
 import { formatarQuando } from '@/format';
-import { cores, entrelinha, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, entrelinha, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 const LIMITE = 1000;
 
@@ -103,6 +103,7 @@ export function Comentarios({ comentarios, aoEnviar, aoMudar }: ComentariosProps
 
 const estilos = StyleSheet.create({
   vazio: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.suave,
     marginBottom: espaco.md,
@@ -119,15 +120,16 @@ const estilos = StyleSheet.create({
     flex: 1,
   },
   autor: {
+    fontFamily: fonte.negrito,
     fontSize: texto.pequeno,
-    fontWeight: '700',
     color: cores.tinta,
   },
   quando: {
-    fontWeight: '400',
+    fontFamily: fonte.mono,
     color: cores.suave,
   },
   texto: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.tinta,
     lineHeight: entrelinha.corpo,
@@ -140,6 +142,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.md,
   },
   entrada: {
+    fontFamily: fonte.corpo,
     flex: 1,
     minHeight: tamanho.toque,
     maxHeight: tamanho.capa * 1.5,

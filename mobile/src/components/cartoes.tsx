@@ -6,7 +6,7 @@ import { Estrelas } from '@/components/Estrelas';
 import { Icone } from '@/components/Icone';
 import { Avatar } from '@/components/social';
 import { formatarData, formatarDistancia, formatarNota, local } from '@/format';
-import { cores, entrelinha, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, entrelinha, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 export function NotaSelo({ nota, poucas }: { nota: number | null; poucas?: boolean }) {
   const semNota = nota === null || poucas;
@@ -139,9 +139,9 @@ const estilos = StyleSheet.create({
     borderColor: cores.linha,
   },
   seloNumero: {
+    fontFamily: fonte.titulo,
     color: cores.cartao,
     fontSize: texto.subtitulo,
-    fontWeight: '800',
   },
   seloNumeroVazio: {
     color: cores.suave,
@@ -160,11 +160,12 @@ const estilos = StyleSheet.create({
     flex: 1,
   },
   mercadoNome: {
+    fontFamily: fonte.negrito,
     fontSize: texto.corpo + 1,
-    fontWeight: '700',
     color: cores.tinta,
   },
   mercadoLocal: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.xs / 2,
@@ -175,6 +176,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.sm,
   },
   mercadoQtd: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginLeft: espaco.sm,
@@ -203,11 +205,12 @@ const estilos = StyleSheet.create({
     marginTop: espaco.xs / 2,
   },
   avaliacaoTitulo: {
+    fontFamily: fonte.negrito,
     fontSize: texto.corpo,
-    fontWeight: '700',
     color: cores.tinta,
   },
   avaliacaoData: {
+    fontFamily: fonte.mono,
     fontSize: texto.pequeno,
     color: cores.suave,
   },
@@ -217,15 +220,17 @@ const estilos = StyleSheet.create({
     marginTop: espaco.sm,
   },
   topico: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginRight: espaco.md,
   },
   topicoNota: {
+    fontFamily: fonte.negrito,
     color: cores.tinta,
-    fontWeight: '700',
   },
   resenha: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.tinta,
     lineHeight: entrelinha.corpo,
@@ -238,6 +243,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.sm,
   },
   tag: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.quero,
   },
@@ -248,6 +254,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.md,
   },
   contador: {
+    fontFamily: fonte.mono,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginRight: espaco.sm,

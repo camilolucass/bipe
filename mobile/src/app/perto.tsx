@@ -7,7 +7,7 @@ import { api, ApiError } from '@/api/client';
 import type { MercadoResumo, OrdemProximos } from '@/api/types';
 import { MercadoCartao } from '@/components/cartoes';
 import { Aviso, Carregando, Chip } from '@/components/ui';
-import { cores, espaco, texto } from '@/theme';
+import { cores, espaco, fonte, texto } from '@/theme';
 
 const RAIOS = [1000, 3000, 5000, 10000] as const;
 
@@ -143,6 +143,7 @@ const estilos = StyleSheet.create({
     marginRight: espaco.sm,
   },
   atribuicao: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno - 1,
     color: cores.suave,
     textAlign: 'center',

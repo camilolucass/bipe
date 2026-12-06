@@ -4,16 +4,16 @@ export const cores = {
   tinta: '#1D1B16',
   suave: '#6E6A60',
   linha: '#E7E1D4',
-  laser: '#E0442F',
-  laserSuave: '#FBE3DF',
+  laser: '#C2341F',
+  laserSuave: '#F8E1DC',
   estrela: '#F2A93B',
   estrelaVazia: '#DDD6C6',
-  sucesso: '#2F8F5B',
+  sucesso: '#24744A',
   erro: '#C0392B',
-  visitado: '#2F8F5B',
-  curtido: '#E0442F',
-  quero: '#3B7DD8',
-  capas: ['#E0442F', '#2F8F5B', '#3B7DD8', '#F2A93B', '#7A4FBF', '#1D1B16', '#C2185B', '#00897B'],
+  visitado: '#24744A',
+  curtido: '#C2341F',
+  quero: '#2A64B8',
+  capas: ['#C2341F', '#24744A', '#2A64B8', '#1D1B16', '#7A4FBF', '#00796B', '#8A5A12', '#B0306A'],
 } as const;
 
 export const espaco = {
@@ -54,4 +54,14 @@ export const tamanho = {
   capaPequena: 72,
   favorito: 76,
   rodape: 96,
+} as const;
+
+export const fonte = {
+  titulo: 'SpaceGrotesk_700Bold',
+  corpo: 'Inter_400Regular',
+  medio: 'Inter_500Medium',
+  seminegrito: 'Inter_600SemiBold',
+  negrito: 'Inter_700Bold',
+  mono: 'JetBrainsMono_500Medium',
+  monoNegrito: 'JetBrainsMono_700Bold',
 } as const;

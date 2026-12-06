@@ -7,7 +7,7 @@ import type { Autor, Evento, MembroResumo } from '@/api/types';
 import { Estrelas } from '@/components/Estrelas';
 import { Icone, type NomeIcone } from '@/components/Icone';
 import { formatarQuando, indiceDe, iniciais, plural } from '@/format';
-import { cores, entrelinha, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, entrelinha, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 export function Avatar({ autor, tamanho: lado = tamanho.avatar }: { autor: Autor; tamanho?: number }) {
   return (
@@ -181,8 +181,8 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarTexto: {
+    fontFamily: fonte.negrito,
     color: cores.cartao,
-    fontWeight: '800',
   },
   seguir: {
     paddingHorizontal: espaco.md,
@@ -196,8 +196,8 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.cartao,
   },
   seguirTexto: {
+    fontFamily: fonte.negrito,
     fontSize: texto.pequeno,
-    fontWeight: '700',
     color: cores.cartao,
   },
   seguindoTexto: {
@@ -215,11 +215,12 @@ const estilos = StyleSheet.create({
     marginHorizontal: espaco.md,
   },
   membroNome: {
+    fontFamily: fonte.negrito,
     fontSize: texto.corpo,
-    fontWeight: '700',
     color: cores.tinta,
   },
   membroMeta: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.xs / 2,
@@ -236,17 +237,19 @@ const estilos = StyleSheet.create({
     marginHorizontal: espaco.md,
   },
   eventoFrase: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.tinta,
     lineHeight: entrelinha.corpo,
   },
   eventoAtor: {
-    fontWeight: '700',
+    fontFamily: fonte.negrito,
   },
   eventoNota: {
     marginTop: espaco.xs,
   },
   eventoCitacao: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     lineHeight: entrelinha.pequeno,
@@ -257,6 +260,7 @@ const estilos = StyleSheet.create({
     gap: espaco.xs,
   },
   eventoQuando: {
+    fontFamily: fonte.mono,
     fontSize: texto.mini,
     color: cores.suave,
   },

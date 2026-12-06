@@ -1,5 +1,6 @@
 package br.com.bipe.importacao;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.http.MediaType;
@@ -37,16 +38,48 @@ public class ImportacaoService {
 
     private final RestClient restClient;
     private final NamedParameterJdbcTemplate jdbc;
+    private final BipeProperties.Piloto piloto;
 
     public ImportacaoService(RestClient.Builder builder, BipeProperties propriedades, NamedParameterJdbcTemplate jdbc) {
         this.restClient = builder.baseUrl(propriedades.importacao().overpassUrl()).build();
         this.jdbc = jdbc;
+        this.piloto = propriedades.piloto();
     }
 
     public ResumoImportacao importarUf(String uf) {
         String sigla = OverpassParser.validarUf(uf);
+        JsonNode resposta = consultar(OverpassParser.consulta(sigla));
+        int lidos = resposta.path("elements").size();
+        return gravar(sigla, lidos, OverpassParser.converter(resposta, sigla));
+    }
+
+    public ResumoImportacao importarCidades(String uf, List<String> cidades) {
+        String sigla = OverpassParser.validarUf(uf);
+        if (cidades == null || cidades.isEmpty()) {
+            throw new IllegalArgumentException("Informe pelo menos uma cidade");
+        }
+        List<String> nomes = cidades.stream().map(OverpassParser::validarCidade).distinct().toList();
+        int lidos = 0;
+        List<MercadoOsm> mercados = new ArrayList<>();
+        for (String cidade : nomes) {
+            JsonNode resposta = consultar(OverpassParser.consultaCidade(sigla, cidade));
+            lidos += resposta.path("elements").size();
+            mercados.addAll(OverpassParser.converter(resposta, sigla, cidade));
+        }
+        return gravar(sigla, lidos, mercados);
+    }
+
+    public ResumoImportacao importarPiloto() {
+        return importarCidades(piloto.uf(), piloto.cidades());
+    }
+
+    public BipeProperties.Piloto piloto() {
+        return piloto;
+    }
+
+    private JsonNode consultar(String consulta) {
         MultiValueMap<String, String> formulario = new LinkedMultiValueMap<>();
-        formulario.add("data", OverpassParser.consulta(sigla));
+        formulario.add("data", consulta);
         JsonNode resposta = restClient.post()
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .header("User-Agent", "bipe-api/0.1 (importador de mercados)")
@@ -56,8 +89,7 @@ public class ImportacaoService {
         if (resposta == null) {
             throw new IllegalStateException("O Overpass não retornou dados");
         }
-        int lidos = resposta.path("elements").size();
-        return gravar(sigla, lidos, OverpassParser.converter(resposta, sigla));
+        return resposta;
     }
 
     public ResumoImportacao gravar(String uf, int lidos, List<MercadoOsm> mercados) {

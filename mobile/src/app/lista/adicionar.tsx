@@ -9,7 +9,7 @@ import { PilhaDeCapas } from '@/components/capas';
 import { Icone } from '@/components/Icone';
 import { Aviso, Botao, Carregando } from '@/components/ui';
 import { plural } from '@/format';
-import { cores, espaco, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, tamanho, texto } from '@/theme';
 
 export default function AdicionarALista() {
   const { mercadoId, nome } = useLocalSearchParams<{ mercadoId: string; nome?: string }>();
@@ -99,8 +99,8 @@ const estilos = StyleSheet.create({
     padding: espaco.lg,
   },
   mercado: {
+    fontFamily: fonte.titulo,
     fontSize: texto.subtitulo,
-    fontWeight: '700',
     color: cores.tinta,
     marginBottom: espaco.md,
   },
@@ -117,11 +117,12 @@ const estilos = StyleSheet.create({
     marginHorizontal: espaco.md,
   },
   titulo: {
+    fontFamily: fonte.negrito,
     fontSize: texto.corpo,
-    fontWeight: '700',
     color: cores.tinta,
   },
   meta: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
   },

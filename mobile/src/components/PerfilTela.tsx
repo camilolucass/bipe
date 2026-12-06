@@ -12,7 +12,7 @@ import { Icone, type NomeIcone } from '@/components/Icone';
 import { Avatar, BotaoSeguir } from '@/components/social';
 import { Aviso, Botao, Carregando, Cartao, Secao } from '@/components/ui';
 import { anoAtual, local } from '@/format';
-import { cores, entrelinha, espaco, tamanho, texto } from '@/theme';
+import { cores, entrelinha, espaco, fonte, tamanho, texto } from '@/theme';
 
 export function PerfilTela({ membroId }: { membroId: number }) {
   const { usuario, sair } = useAuth();
@@ -112,7 +112,7 @@ export function PerfilTela({ membroId }: { membroId: number }) {
 
       {perfil.recentes.length > 0 ? (
         <>
-          <Secao titulo="Atividade recente" acao={{ titulo: 'Diário', aoPressionar: secao('diario') }} />
+          <Secao picote titulo="Atividade recente" acao={{ titulo: 'Diário', aoPressionar: secao('diario') }} />
           <View style={estilos.favoritos}>
             {perfil.recentes.map((avaliacao) => (
               <MercadoCapa
@@ -130,7 +130,7 @@ export function PerfilTela({ membroId }: { membroId: number }) {
 
       {est.avaliacoes > 0 ? (
         <>
-          <Secao titulo="Notas" />
+          <Secao picote titulo="Notas" />
           <Cartao>
             <Histograma distribuicao={perfil.distribuicaoNotas} cor={cores.estrela} />
           </Cartao>
@@ -139,7 +139,7 @@ export function PerfilTela({ membroId }: { membroId: number }) {
 
       {perfil.resenhasPopulares.length > 0 ? (
         <>
-          <Secao titulo="Resenhas populares" acao={{ titulo: 'Ver todas', aoPressionar: secao('resenhas') }} />
+          <Secao picote titulo="Resenhas populares" acao={{ titulo: 'Ver todas', aoPressionar: secao('resenhas') }} />
           {perfil.resenhasPopulares.map((avaliacao) => (
             <AvaliacaoCartao key={avaliacao.id} avaliacao={avaliacao} mostrarMercado />
           ))}
@@ -148,7 +148,7 @@ export function PerfilTela({ membroId }: { membroId: number }) {
 
       {perfil.resenhasRecentes.length > 0 ? (
         <>
-          <Secao titulo="Resenhas recentes" acao={{ titulo: 'Ver todas', aoPressionar: secao('resenhas') }} />
+          <Secao picote titulo="Resenhas recentes" acao={{ titulo: 'Ver todas', aoPressionar: secao('resenhas') }} />
           {perfil.resenhasRecentes.map((avaliacao) => (
             <AvaliacaoCartao key={avaliacao.id} avaliacao={avaliacao} mostrarMercado />
           ))}
@@ -157,14 +157,14 @@ export function PerfilTela({ membroId }: { membroId: number }) {
 
       {perfil.listasRecentes.length > 0 ? (
         <>
-          <Secao titulo="Listas" acao={{ titulo: 'Ver todas', aoPressionar: secao('listas') }} />
+          <Secao picote titulo="Listas" acao={{ titulo: 'Ver todas', aoPressionar: secao('listas') }} />
           {perfil.listasRecentes.map((lista) => (
             <ListaCartao key={lista.id} lista={lista} aoPressionar={() => router.push(`/lista/${lista.id}`)} />
           ))}
         </>
       ) : null}
 
-      <Secao titulo="Mais" />
+      <Secao picote titulo="Mais" />
       <Cartao estilo={estilos.menu}>
         <ItemMenu icone="calendar-outline" rotulo="Diário" valor={est.avaliacoes} aoPressionar={secao('diario')} />
         <ItemMenu icone="chatbubble-outline" rotulo="Resenhas" valor={est.resenhas} aoPressionar={secao('resenhas')} />
@@ -239,19 +239,20 @@ const estilos = StyleSheet.create({
     marginLeft: espaco.lg,
   },
   nome: {
+    fontFamily: fonte.titulo,
     fontSize: texto.titulo,
-    fontWeight: '800',
     color: cores.tinta,
   },
   meta: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.suave,
     marginTop: espaco.xs,
   },
   segueVoce: {
+    fontFamily: fonte.negrito,
     alignSelf: 'flex-start',
     fontSize: texto.mini,
-    fontWeight: '700',
     color: cores.suave,
     borderWidth: 1,
     borderColor: cores.linha,
@@ -260,6 +261,7 @@ const estilos = StyleSheet.create({
     marginTop: espaco.xs,
   },
   bio: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.tinta,
     lineHeight: entrelinha.corpo,
@@ -283,11 +285,12 @@ const estilos = StyleSheet.create({
     flex: 1,
   },
   numeroValor: {
+    fontFamily: fonte.titulo,
     fontSize: texto.subtitulo,
-    fontWeight: '800',
     color: cores.tinta,
   },
   numeroRotulo: {
+    fontFamily: fonte.corpo,
     fontSize: texto.mini,
     color: cores.suave,
     marginTop: espaco.xs / 2,
@@ -307,6 +310,7 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   vazio: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.suave,
   },
@@ -324,11 +328,13 @@ const estilos = StyleSheet.create({
     borderBottomColor: cores.linha,
   },
   itemRotulo: {
+    fontFamily: fonte.corpo,
     flex: 1,
     fontSize: texto.corpo,
     color: cores.tinta,
   },
   itemValor: {
+    fontFamily: fonte.mono,
     fontSize: texto.pequeno,
     color: cores.suave,
   },

@@ -101,7 +101,8 @@ Os testes de integração usam Testcontainers com a imagem `postgis/postgis` e s
 | `POST` / `DELETE /membros/{id}/seguir` | logado | Seguir |
 | `GET /atividade?escopo=AMIGOS\|EU\|RECEBIDAS` | logado | Feed de atividade |
 | `GET /moderacao/denuncias` / `PATCH /moderacao/denuncias/{id}` | moderador | Fila e decisão (`OCULTAR`, `REJEITAR`, `RESTAURAR`) |
-| `POST /admin/importacoes/osm?uf=SC` | moderador | Importar mercados de uma UF do OpenStreetMap |
+| `POST /admin/importacoes/osm?uf=SC&cidades=` | moderador | Importar mercados do OpenStreetMap: a UF inteira ou só as cidades informadas |
+| `POST /admin/importacoes/piloto` · `GET /piloto` | moderador · público | Importar e consultar a região piloto (Lauro Müller e Orleans, SC) |
 
 Envie o token assim: `Authorization: Bearer <token>`.
 
@@ -129,7 +130,7 @@ Content-Type: application/json
 UPDATE usuario SET papel = 'MODERADOR' WHERE email = 'seu@email.com';
 ```
 
-Faça login de novo para o token trazer o papel e chame `POST /admin/importacoes/osm?uf=SC`.
+Faça login de novo para o token trazer o papel e chame `POST /admin/importacoes/piloto`. A região piloto fica em `bipe.piloto` no `application.yml`.
 
 ## Dados de terceiros
 

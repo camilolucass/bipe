@@ -1,7 +1,8 @@
 import { Tabs } from 'expo-router/tabs';
+import { StyleSheet, View } from 'react-native';
 
 import { Icone } from '@/components/Icone';
-import { cores } from '@/theme';
+import { cores, fonte, raio, tamanho } from '@/theme';
 
 export default function TabsLayout() {
   return (
@@ -14,13 +15,15 @@ export default function TabsLayout() {
         tabBarActiveTintColor: cores.laser,
         tabBarInactiveTintColor: cores.suave,
         tabBarStyle: { backgroundColor: cores.cartao, borderTopColor: cores.linha },
+        tabBarLabelStyle: { fontFamily: fonte.seminegrito },
+        headerTitleStyle: { fontFamily: fonte.titulo },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Início',
-          headerTitle: 'Bipe',
+          headerShown: false,
           tabBarIcon: ({ color, focused }) => <Icone nome={focused ? 'home' : 'home-outline'} cor={color} />,
         }}
       />
@@ -36,7 +39,14 @@ export default function TabsLayout() {
         options={{
           title: 'Bipar',
           headerTitle: 'Bipar um mercado',
-          tabBarIcon: ({ color }) => <Icone nome="add-circle" cor={color} tamanho={26} />,
+          tabBarActiveTintColor: cores.laser,
+          tabBarInactiveTintColor: cores.laser,
+          tabBarLabelStyle: { fontFamily: fonte.negrito },
+          tabBarIcon: () => (
+            <View style={estilos.bipar}>
+              <Icone nome="add" cor={cores.cartao} tamanho={22} />
+            </View>
+          ),
         }}
       />
       <Tabs.Screen
@@ -56,3 +66,14 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const estilos = StyleSheet.create({
+  bipar: {
+    width: tamanho.toque - 4,
+    height: tamanho.avatar - 4,
+    borderRadius: raio.lg,
+    backgroundColor: cores.laser,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

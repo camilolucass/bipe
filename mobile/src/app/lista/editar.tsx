@@ -7,7 +7,7 @@ import { api, ApiError } from '@/api/client';
 import type { ItemLista } from '@/api/types';
 import { Icone } from '@/components/Icone';
 import { Botao, Campo, Carregando, Secao } from '@/components/ui';
-import { cores, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 export default function EditarLista() {
   const { id, mercadoId } = useLocalSearchParams<{ id?: string; mercadoId?: string }>();
@@ -180,16 +180,18 @@ const estilos = StyleSheet.create({
     borderBottomColor: cores.linha,
   },
   alternarRotulo: {
+    fontFamily: fonte.seminegrito,
     fontSize: texto.corpo,
-    fontWeight: '600',
     color: cores.tinta,
   },
   alternarAjuda: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginTop: espaco.xs / 2,
   },
   vazio: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.suave,
   },
@@ -206,16 +208,18 @@ const estilos = StyleSheet.create({
     backgroundColor: cores.cartao,
   },
   posicao: {
+    fontFamily: fonte.negrito,
     fontSize: texto.corpo,
-    fontWeight: '800',
     color: cores.laser,
   },
   itemNome: {
+    fontFamily: fonte.corpo,
     flex: 1,
     fontSize: texto.corpo,
     color: cores.tinta,
   },
   erro: {
+    fontFamily: fonte.corpo,
     color: cores.erro,
     fontSize: texto.pequeno,
     marginTop: espaco.md,

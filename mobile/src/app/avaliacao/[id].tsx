@@ -10,7 +10,7 @@ import { Comentarios } from '@/components/Comentarios';
 import { Icone } from '@/components/Icone';
 import { Aviso, Carregando, Secao } from '@/components/ui';
 import { plural } from '@/format';
-import { cores, espaco, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, tamanho, texto } from '@/theme';
 
 const MOTIVOS: { motivo: MotivoDenuncia; rotulo: string }[] = [
   { motivo: 'OFENSA', rotulo: 'Ofensa' },
@@ -181,8 +181,8 @@ const estilos = StyleSheet.create({
     marginBottom: espaco.md,
   },
   mercadoNome: {
+    fontFamily: fonte.titulo,
     fontSize: texto.titulo,
-    fontWeight: '800',
     color: cores.tinta,
     flexShrink: 1,
   },
@@ -197,6 +197,7 @@ const estilos = StyleSheet.create({
     minHeight: tamanho.toque,
   },
   acaoTexto: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
   },

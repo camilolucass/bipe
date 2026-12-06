@@ -307,6 +307,11 @@ export interface Evento {
   revisita: boolean;
 }
 
+export interface Piloto {
+  uf: string;
+  cidades: string[];
+}
+
 export interface Explorar {
   popularesDaSemana: MercadoResumo[];
   resenhasPopulares: Avaliacao[];

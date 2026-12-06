@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
 import { Botao, Campo } from '@/components/ui';
-import { cores, espaco, texto } from '@/theme';
+import { cores, espaco, fonte, texto } from '@/theme';
 
 export default function Login() {
   const { entrar } = useAuth();
@@ -88,8 +88,8 @@ const estilos = StyleSheet.create({
     marginBottom: espaco.xxl,
   },
   logo: {
+    fontFamily: fonte.negrito,
     fontSize: 56,
-    fontWeight: '900',
     color: cores.tinta,
     letterSpacing: -2,
   },
@@ -101,11 +101,13 @@ const estilos = StyleSheet.create({
     marginTop: espaco.xs,
   },
   slogan: {
+    fontFamily: fonte.corpo,
     fontSize: texto.corpo,
     color: cores.suave,
     marginTop: espaco.md,
   },
   erro: {
+    fontFamily: fonte.corpo,
     color: cores.erro,
     fontSize: texto.pequeno,
     marginBottom: espaco.md,

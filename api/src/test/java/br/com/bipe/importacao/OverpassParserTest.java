@@ -72,4 +72,32 @@ class OverpassParserTest {
     void recusaUfInexistente() {
         assertThatThrownBy(() -> OverpassParser.consulta("XX")).isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void consultaDeCidadeFiltraPeloMunicipioDentroDaUf() {
+        String consulta = OverpassParser.consultaCidade("sc", " Lauro Müller ");
+        assertThat(consulta).contains("\"BR-SC\"").contains("[\"name\"=\"Lauro Müller\"]").contains("map_to_area->.cidade")
+                .contains("(area.cidade)");
+    }
+
+    @Test
+    void aceitaNomesComApostrofoEHifen() {
+        assertThat(OverpassParser.validarCidade("Herval d'Oeste")).isEqualTo("Herval d'Oeste");
+        assertThat(OverpassParser.validarCidade("Balneário Barra do Sul")).isEqualTo("Balneário Barra do Sul");
+    }
+
+    @Test
+    void recusaCidadeQueAlteraAConsulta() {
+        assertThatThrownBy(() -> OverpassParser.consultaCidade("SC", "Orleans\"](area.uf);out;"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> OverpassParser.validarCidade(" ")).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void usaACidadeDaImportacaoQuandoOMapaNaoTemCidade() throws IOException {
+        try (InputStream entrada = OverpassParserTest.class.getResourceAsStream("/overpass-sc.json")) {
+            List<MercadoOsm> daCidade = OverpassParser.converter(new ObjectMapper().readTree(entrada), "SC", "Orleans");
+            assertThat(daCidade).extracting(MercadoOsm::cidade).containsExactly("Lauro Müller", "Orleans", "Orleans");
+        }
+    }
 }

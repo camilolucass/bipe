@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -19,6 +20,8 @@ public final class OverpassParser {
             "convenience", "MINIMERCADO",
             "wholesale", "ATACAREJO");
 
+    private static final Pattern NOME_CIDADE = Pattern.compile("^[\\p{L}][\\p{L} .'-]{1,59}$");
+
     private OverpassParser() {
     }
 
@@ -32,6 +35,27 @@ public final class OverpassParser {
                 """.formatted(sigla);
     }
 
+    public static String consultaCidade(String uf, String cidade) {
+        String sigla = validarUf(uf);
+        String nome = validarCidade(cidade);
+        return """
+                [out:json][timeout:180];
+                area["ISO3166-2"="BR-%s"]["admin_level"="4"]->.uf;
+                rel["boundary"="administrative"]["admin_level"="8"]["name"="%s"](area.uf);
+                map_to_area->.cidade;
+                nwr["shop"~"^(supermarket|convenience|wholesale)$"](area.cidade);
+                out center tags;
+                """.formatted(sigla, nome);
+    }
+
+    public static String validarCidade(String cidade) {
+        String nome = cidade == null ? "" : cidade.strip();
+        if (!NOME_CIDADE.matcher(nome).matches()) {
+            throw new IllegalArgumentException("Cidade inválida: " + cidade);
+        }
+        return nome;
+    }
+
     public static String validarUf(String uf) {
         String sigla = uf == null ? "" : uf.trim().toUpperCase();
         if (!UFS.contains(sigla)) {
@@ -41,15 +65,19 @@ public final class OverpassParser {
     }
 
     public static List<MercadoOsm> converter(JsonNode resposta, String uf) {
+        return converter(resposta, uf, null);
+    }
+
+    public static List<MercadoOsm> converter(JsonNode resposta, String uf, String cidadePadrao) {
         String sigla = validarUf(uf);
         List<MercadoOsm> mercados = new ArrayList<>();
         for (JsonNode elemento : resposta.path("elements")) {
-            converterElemento(elemento, sigla).ifPresent(mercados::add);
+            converterElemento(elemento, sigla, cidadePadrao).ifPresent(mercados::add);
         }
         return mercados;
     }
 
-    private static Optional<MercadoOsm> converterElemento(JsonNode elemento, String uf) {
+    private static Optional<MercadoOsm> converterElemento(JsonNode elemento, String uf, String cidadePadrao) {
         JsonNode tags = elemento.path("tags");
         String nome = texto(tags, "name");
         String tipo = TIPOS.get(texto(tags, "shop"));
@@ -65,7 +93,7 @@ public final class OverpassParser {
                 tipo,
                 limitar(endereco(tags), 300),
                 limitar(primeiro(tags, "addr:suburb", "addr:neighbourhood"), 120),
-                limitar(texto(tags, "addr:city"), 120),
+                limitar(Optional.ofNullable(texto(tags, "addr:city")).orElse(cidadePadrao), 120),
                 uf,
                 limitar(cep(texto(tags, "addr:postcode")), 9),
                 coordenadas.path("lat").asDouble(),

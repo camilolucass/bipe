@@ -28,6 +28,10 @@ Fonte completa: documento "Bipe — Especificação do App de Avaliação de Mer
 - Próximo: CNPJ da Receita (CNAEs 4711-3/01, 4711-3/02, 4712-1/00) para completar e marcar mercados fechados.
 - Google Places: só para "não achei meu mercado"; guardar apenas o `place_id`.
 
+## Cidade-piloto
+
+Lauro Müller e Orleans (SC), configuradas em `bipe.piloto`. A importação busca no OpenStreetMap os mercados dentro do limite de cada município (relação `admin_level=8`) e usa o nome da cidade quando o mapa não tem `addr:city`.
+
 ## Roadmap
 
 | Fase | Escopo | Situação |

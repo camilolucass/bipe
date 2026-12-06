@@ -8,7 +8,7 @@ import type { MercadoResumo } from '@/api/types';
 import { MercadoCapa } from '@/components/capas';
 import { Icone } from '@/components/Icone';
 import { Botao, Campo, Carregando, Secao } from '@/components/ui';
-import { cores, espaco, raio, tamanho, texto } from '@/theme';
+import { cores, espaco, fonte, raio, tamanho, texto } from '@/theme';
 
 export default function EditarPerfil() {
   const insets = useSafeAreaInsets();
@@ -130,6 +130,7 @@ const estilos = StyleSheet.create({
     padding: espaco.lg,
   },
   ajuda: {
+    fontFamily: fonte.corpo,
     fontSize: texto.pequeno,
     color: cores.suave,
     marginBottom: espaco.md,
@@ -168,6 +169,7 @@ const estilos = StyleSheet.create({
     gap: espaco.md,
   },
   erro: {
+    fontFamily: fonte.corpo,
     color: cores.erro,
     fontSize: texto.pequeno,
   },

@@ -26,7 +26,7 @@ cd mobile && npx expo start          # app no Expo Go (EXPO_PUBLIC_API_URL no .e
 cd mobile && npx tsc --noEmit && npx expo lint
 ```
 
-Primeiro moderador: `UPDATE usuario SET papel = 'MODERADOR' WHERE email = '...';`, entrar de novo e chamar `POST /admin/importacoes/osm?uf=SC` para importar os mercados.
+Primeiro moderador: `UPDATE usuario SET papel = 'MODERADOR' WHERE email = '...';` e entrar de novo. Para importar os mercados da cidade-piloto: `POST /admin/importacoes/piloto` (ou `POST /admin/importacoes/osm?uf=SC&cidades=Orleans` para cidades avulsas; sem `cidades` importa a UF inteira).
 
 ## Regras do projeto
 
@@ -54,20 +54,21 @@ Veja `mobile/CLAUDE.md`.
 Feito e enviado ao GitHub (`camilolucass/bipe`):
 - API completa do MVP + camada social estilo Letterboxd (curtidas, comentários, listas, seguir, perfil, atividade, explorar, Seu ano).
 - App com abas Início, Buscar, Bipar, Atividade e Perfil e todas as telas de detalhe.
-- Visual desenhado no Claude Design (ainda não aplicado no código).
+- Visual do Claude Design aplicado no app (passo 2): cores ajustadas, fontes Space Grotesk/Inter/JetBrains Mono via `useFonts`, barra de abas com "Bipar" em destaque, picote (`<Picote />` e `<Secao picote>`), Início com saudação e região, "Seu ano" como cupom.
+- Cidade-piloto (passo 3): Lauro Müller e Orleans (SC), em `bipe.piloto` no `application.yml`. `GET /piloto` é público e o Início filtra pela UF do piloto (toque na região mostra o Brasil todo).
 
 Verificado só no ambiente do Claude na nuvem: todo o SQL rodou num Postgres com PostGIS; o Java passou numa checagem de tipos com stubs (o Maven era bloqueado lá); o app passou em `tsc`, `expo lint` e no bundle Android.
 
-**Nunca foi feito:** compilar a API com Maven de verdade, rodar `mvn test` (inclui `FluxoAvaliacaoIntegrationTest` e `SocialIntegrationTest`) e abrir o app num celular.
+**Nunca foi feito:** compilar a API com Maven de verdade, rodar `mvn test` (inclui `FluxoAvaliacaoIntegrationTest`, `SocialIntegrationTest` e os testes novos do `OverpassParserTest`), abrir o app num celular e rodar a importação do piloto (o Overpass era bloqueado na nuvem, então a consulta por município nunca foi testada contra o servidor real).
 
 ## Próximos passos (nesta ordem)
 
 1. Rodar de ponta a ponta: `docker compose up -d`, `mvn test`, `mvn spring-boot:run`, `npm install` e `npx expo start`. Corrigir o que quebrar.
-2. Aplicar o `DESIGN.md` no app: cores ajustadas, fontes (Space Grotesk, Inter, JetBrains Mono), barra de abas com "Bipar" em destaque, picote entre seções, "Seu ano" como cupom.
-3. Cidade-piloto (decisão do Lucas; sugestão: sul de SC, Lauro Müller e Orleans) e importação do catálogo.
+2. Importar o piloto (`POST /admin/importacoes/piloto` com um moderador) e conferir no app se os mercados de Lauro Müller e Orleans aparecem com nome, endereço e cidade. Se faltar mercado no OpenStreetMap, anotar para o "não achei meu mercado".
+3. Revisar o visual no celular contra o canvas do Claude Design e ajustar o que destoar.
 4. Antes de lançar: login com Google, exportar e apagar conta (LGPD), "não achei meu mercado" (RF11), peso zero para contas com menos de 24 h, ícone e splash.
 5. Colocar no ar: hospedar API + Postgres com PostGIS, build de teste com EAS, 10 a 20 testadores.
 
 ## Decisões em aberto
 
-Cidade-piloto; se atacarejos, hortifrútis e conveniência entram no catálogo; o que acontece com a avaliação quando a conta é apagada; valor de C na média bayesiana; registro da marca no INPI; monetização.
+Se o piloto ganha cidades vizinhas (Urussanga, Braço do Norte, São Ludgero, Grão-Pará); se atacarejos, hortifrútis e conveniência entram no catálogo; o que acontece com a avaliação quando a conta é apagada; valor de C na média bayesiana; registro da marca no INPI; monetização.
