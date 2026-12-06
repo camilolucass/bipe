@@ -7,7 +7,7 @@ O "Letterboxd dos mercados": avalie supermercados do Brasil em 3 tópicos, escre
 | `api/` | API REST em Spring Boot 3 + Java 21 + PostgreSQL/PostGIS | 2ª entrega: camada social estilo Letterboxd |
 | `mobile/` | App em React Native (Expo SDK 58 + Expo Router) | 2ª versão: Início, Buscar, Bipar, Atividade e Perfil |
 
-A especificação completa está em [`docs/ESPECIFICACAO.md`](docs/ESPECIFICACAO.md); o resumo técnico para o Claude Code, em [`docs/SPEC.md`](docs/SPEC.md).
+A especificação completa está em [`docs/ESPECIFICACAO.md`](docs/ESPECIFICACAO.md) e o resumo técnico em [`docs/SPEC.md`](docs/SPEC.md). O contexto para o Claude Code está em [`CLAUDE.md`](CLAUDE.md) e o sistema visual em [`DESIGN.md`](DESIGN.md).
 
 ## O que dá para fazer (igual ao Letterboxd, trocando filme por mercado)
 
